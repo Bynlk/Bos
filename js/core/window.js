@@ -1,0 +1,218 @@
+/**
+ * Bos Desktop OS - Window Management
+ * 窗口创建、拖动、调整大小、最大化、最小化、关闭
+ */
+
+function createWindow(appId) {
+  const app = Bos.apps[appId];
+  if (!app) return null;
+  const container = document.getElementById('windows-container');
+  if (!container) return null;
+
+  const win = document.createElement('div');
+  win.className = 'window opening active';
+  win.id = `window-${appId}`;
+  win.setAttribute('data-app', appId);
+
+  const offsetX = (Math.random() - 0.5) * 60;
+  const offsetY = (Math.random() - 0.5) * 60;
+  const left = Math.max(0, window.innerWidth / 2 - app.width / 2 + offsetX);
+  const top = Math.max(0, (window.innerHeight - 48) / 2 - app.height / 2 + offsetY);
+
+  win.style.width = app.width + 'px';
+  win.style.height = app.height + 'px';
+  win.style.left = left + 'px';
+  win.style.top = top + 'px';
+  win.style.zIndex = ++Bos.windowZIndex;
+
+  win.innerHTML = `
+    <div class="titlebar" data-window="${appId}">
+      <div class="window-controls">
+        <div class="dot close" data-action="close" title="${t('closeWindow')}">
+          <svg viewBox="0 0 12 12"><path d="M3.5 3.5l5 5M8.5 3.5l-5 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+        </div>
+        <div class="dot minimize" data-action="minimize" title="${t('minimizeWindow') || 'Minimize'}">
+          <svg viewBox="0 0 12 12"><path d="M2.5 6h7" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+        </div>
+        <div class="dot maximize" data-action="maximize" title="${t('maximizeWindow') || 'Maximize'}">
+          <svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+        </div>
+      </div>
+      <div class="title">${app.name}</div>
+    </div>
+    <div class="window-content" id="content-${appId}"></div>
+    <div class="resize-handle" data-window="${appId}"></div>
+  `;
+
+  container.appendChild(win);
+  setTimeout(() => win.classList.remove('opening'), 300);
+
+  win.querySelector('.dot.close').addEventListener('click', (e) => { e.stopPropagation(); closeWindow(appId); });
+  win.querySelector('.dot.minimize').addEventListener('click', (e) => { e.stopPropagation(); minimizeWindow(appId); });
+  win.querySelector('.dot.maximize').addEventListener('click', (e) => { e.stopPropagation(); maximizeWindow(appId); });
+
+  win.addEventListener('mousedown', () => focusWindow(appId));
+  initWindowDrag(win);
+  initWindowResize(win);
+
+  if (typeof renderAppContent === 'function') renderAppContent(appId);
+
+  Bos.windows[appId] = win;
+  Bos.openApps.add(appId);
+  Bos.activeWindowId = appId;
+  updateTaskbar();
+  return win;
+}
+
+function openApp(appId) {
+  if (Bos.windows[appId]) {
+    const win = Bos.windows[appId];
+    if (win.style.display === 'none') {
+      win.style.display = 'flex';
+      win.classList.remove('minimizing');
+      win.classList.add('opening');
+      setTimeout(() => win.classList.remove('opening'), 300);
+    }
+    focusWindow(appId);
+  } else {
+    createWindow(appId);
+  }
+}
+
+function closeWindow(appId) {
+  const win = Bos.windows[appId];
+  if (!win) return;
+  win.classList.add('closing');
+  setTimeout(() => {
+    win.remove();
+    delete Bos.windows[appId];
+    Bos.openApps.delete(appId);
+    if (Bos.activeWindowId === appId) {
+      Bos.activeWindowId = null;
+      const windowIds = Object.keys(Bos.windows);
+      if (windowIds.length > 0) focusWindow(windowIds[windowIds.length - 1]);
+    }
+    updateTaskbar();
+  }, 200);
+}
+
+function minimizeWindow(appId) {
+  const win = Bos.windows[appId];
+  if (!win) return;
+  win.classList.add('minimizing');
+  setTimeout(() => {
+    win.style.display = 'none';
+    win.classList.remove('minimizing');
+    if (Bos.activeWindowId === appId) {
+      Bos.activeWindowId = null;
+      const visibleWindows = Object.entries(Bos.windows).filter(([, w]) => w.style.display !== 'none');
+      if (visibleWindows.length > 0) focusWindow(visibleWindows[visibleWindows.length - 1][0]);
+    }
+    updateTaskbar();
+  }, 200);
+}
+
+function maximizeWindow(appId) {
+  const win = Bos.windows[appId];
+  if (!win) return;
+  if (win.dataset.maximized === 'true') {
+    win.style.left = win.dataset.prevLeft;
+    win.style.top = win.dataset.prevTop;
+    win.style.width = win.dataset.prevWidth;
+    win.style.height = win.dataset.prevHeight;
+    win.style.borderRadius = 'var(--radius-lg)';
+    win.dataset.maximized = 'false';
+  } else {
+    win.dataset.prevLeft = win.style.left;
+    win.dataset.prevTop = win.style.top;
+    win.dataset.prevWidth = win.style.width;
+    win.dataset.prevHeight = win.style.height;
+    const isTop = Bos.settings.taskbarPos === 'top';
+    win.style.left = '0';
+    win.style.top = isTop ? '48px' : '0';
+    win.style.width = '100%';
+    win.style.height = 'calc(100vh - 48px)';
+    win.style.borderRadius = '0';
+    win.dataset.maximized = 'true';
+  }
+}
+
+function focusWindow(appId) {
+  const win = Bos.windows[appId];
+  if (!win) return;
+  Object.values(Bos.windows).forEach(w => w.classList.remove('active'));
+  win.classList.add('active');
+  win.style.zIndex = ++Bos.windowZIndex;
+  Bos.activeWindowId = appId;
+  updateTaskbar();
+}
+
+function initWindowDrag(win) {
+  const titlebar = win.querySelector('.titlebar');
+  if (!titlebar) return;
+  let isDragging = false;
+  let startX, startY, startLeft, startTop;
+
+  titlebar.addEventListener('mousedown', (e) => {
+    if (e.target.closest('.window-controls')) return;
+    if (win.dataset.maximized === 'true') return;
+    isDragging = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    startLeft = parseInt(win.style.left) || 0;
+    startTop = parseInt(win.style.top) || 0;
+    e.preventDefault();
+    document.addEventListener('mousemove', onDrag);
+    document.addEventListener('mouseup', stopDrag);
+  });
+
+  titlebar.addEventListener('dblclick', (e) => {
+    if (e.target.closest('.window-controls')) return;
+    const appId = win.getAttribute('data-app');
+    if (appId) maximizeWindow(appId);
+  });
+
+  function onDrag(e) {
+    if (!isDragging) return;
+    win.style.left = (startLeft + e.clientX - startX) + 'px';
+    win.style.top = (startTop + e.clientY - startY) + 'px';
+  }
+
+  function stopDrag() {
+    isDragging = false;
+    document.removeEventListener('mousemove', onDrag);
+    document.removeEventListener('mouseup', stopDrag);
+  }
+}
+
+function initWindowResize(win) {
+  const handle = win.querySelector('.resize-handle');
+  if (!handle) return;
+  let isResizing = false;
+  let startX, startY, startW, startH;
+
+  handle.addEventListener('mousedown', (e) => {
+    if (win.dataset.maximized === 'true') return;
+    isResizing = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    startW = win.offsetWidth;
+    startH = win.offsetHeight;
+    e.preventDefault();
+    e.stopPropagation();
+    document.addEventListener('mousemove', onResize);
+    document.addEventListener('mouseup', stopResize);
+  });
+
+  function onResize(e) {
+    if (!isResizing) return;
+    win.style.width = Math.max(320, startW + (e.clientX - startX)) + 'px';
+    win.style.height = Math.max(240, startH + (e.clientY - startY)) + 'px';
+  }
+
+  function stopResize() {
+    isResizing = false;
+    document.removeEventListener('mousemove', onResize);
+    document.removeEventListener('mouseup', stopResize);
+  }
+}
