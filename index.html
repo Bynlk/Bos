@@ -4,74 +4,137 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bos - By Bynlk</title>
+  <link rel="icon" href="assets/bos-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/apps.css">
 </head>
 <body>
+  <div class="wallpaper-shape wallpaper-shape-a" aria-hidden="true"></div>
+  <div class="wallpaper-shape wallpaper-shape-b" aria-hidden="true"></div>
+  <div class="wallpaper-wave" aria-hidden="true"></div>
 
-  <!-- 锁屏界面 -->
-  <div id="lock-screen">
+  <section id="lock-screen" aria-label="Bos 锁定屏幕" tabindex="0">
+    <div class="lock-brand"><span class="brand-glyph">B</span><span>Bos</span></div>
     <div class="lock-content">
-      <div class="lock-avatar" id="lock-avatar">👤</div>
-      <div class="lock-account-name" id="lock-account-name">Bynlk</div>
-      <div class="logo">Bos</div>
-      <div class="subtitle">By Bynlk</div>
       <div class="time-display" id="lock-time">00:00:00</div>
       <div class="date-display" id="lock-date"></div>
-      <div class="unlock-hint">点击任意位置解锁</div>
+      <div class="lock-user glass-surface">
+        <div class="lock-avatar" id="lock-avatar">👤</div>
+        <div>
+          <div class="lock-account-name" id="lock-account-name">Bynlk</div>
+          <div class="subtitle">By Bynlk</div>
+        </div>
+      </div>
+      <div class="unlock-hint"><span class="unlock-dot"></span>点击或按任意键进入</div>
     </div>
-  </div>
+    <div class="lock-footer">纯前端 · 数据只保存在这台设备</div>
+  </section>
 
-  <!-- 桌面 -->
-  <div id="desktop"></div>
-
-  <!-- 任务栏 -->
-  <div id="taskbar">
-    <div class="start-btn" id="start-btn" title="开始">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-        <circle cx="12" cy="12" r="10"/>
-        <line x1="12" y1="6" x2="12" y2="18"/>
-        <line x1="6" y1="12" x2="18" y2="12"/>
-      </svg>
+  <header id="menu-bar" class="glass-bar" aria-label="系统菜单栏">
+    <div class="menu-bar-left">
+      <button class="menu-brand" type="button" id="menu-brand" aria-label="打开应用中心">BOS</button>
+      <span class="active-app-name" id="active-app-name">桌面</span>
+      <button class="menu-label" type="button" id="menu-files">文件</button>
     </div>
-    <div class="taskbar-apps" id="taskbar-apps"></div>
+    <div class="menu-bar-right">
+      <button class="menu-icon-btn" type="button" id="spotlight-trigger" aria-label="打开聚焦搜索" title="聚焦搜索 (Ctrl/⌘ K)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"></circle><path d="m13 13 4 4"></path></svg>
+      </button>
+      <button class="menu-icon-btn" type="button" id="menu-control-center" aria-label="打开控制中心">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 14h12"></path><circle cx="8" cy="6" r="2"></circle><circle cx="13" cy="14" r="2"></circle></svg>
+      </button>
+      <span class="menu-status" aria-label="网络已连接"><span class="status-dot"></span>在线</span>
+      <button class="menu-time" type="button" id="menu-time" aria-label="打开通知中心"><span id="menu-time-text">7月14日 周二 09:41</span></button>
+    </div>
+  </header>
+
+  <main id="desktop" aria-label="Bos 桌面">
+    <section id="desktop-widgets" aria-label="桌面组件">
+      <article class="desktop-widget today-widget glass-surface">
+        <div class="widget-kicker" id="widget-location">今天 · 上海</div>
+        <div class="widget-time" id="widget-time">09:41</div>
+        <div class="widget-date" id="widget-date">7月14日，星期二</div>
+        <div class="widget-weather"><span id="widget-weather">24° 多云</span><span class="widget-separator"></span><span>专注模式</span></div>
+      </article>
+      <article class="desktop-widget tasks-widget glass-surface">
+        <div class="widget-heading-row"><h2>下一步</h2><button type="button" class="widget-action" data-open-app="todo">查看全部</button></div>
+        <div id="widget-tasks" class="widget-task-list"></div>
+        <button type="button" class="widget-footer" data-open-app="todo">在待办事项中继续 <span>→</span></button>
+      </article>
+    </section>
+    <section id="desktop-icons" aria-label="桌面快捷方式"></section>
+  </main>
+
+  <nav id="taskbar" class="glass-surface" aria-label="Dock">
+    <button class="start-btn dock-app" id="start-btn" type="button" title="应用中心" aria-label="打开应用中心">
+      <span class="dock-icon icon-launcher"><i></i><i></i><i></i><i></i></span>
+    </button>
+    <div class="dock-pinned" aria-label="固定应用">
+      <button class="dock-app" type="button" data-open-app="my-computer" aria-label="我的电脑"><span class="dock-icon icon-files">▣</span></button>
+      <button class="dock-app" type="button" data-open-app="browser" aria-label="浏览器"><span class="dock-icon icon-browser">◎</span></button>
+      <button class="dock-app" type="button" data-open-app="sticky" aria-label="便签"><span class="dock-icon icon-notes">✎</span></button>
+      <button class="dock-app" type="button" data-open-app="todo" aria-label="待办事项"><span class="dock-icon icon-todo">✓</span></button>
+    </div>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <div class="taskbar-apps" id="taskbar-apps" aria-label="运行中的应用"></div>
     <div class="system-tray">
-      <div class="tray-item" id="tray-wifi" title="网络"><span class="icon">📶</span></div>
-      <div class="tray-item" id="tray-volume" title="音量"><span class="icon">🔊</span></div>
-      <div class="tray-item" id="tray-time" title="通知中心"><span id="tray-time-text">00:00</span></div>
+      <button class="tray-item dock-app" id="tray-wifi" type="button" title="网络" aria-label="网络"><span class="dock-icon icon-system">⌁</span></button>
+      <button class="tray-item dock-app" id="tray-volume" type="button" title="音量" aria-label="音量"><span class="dock-icon icon-system">◖</span></button>
+      <button class="tray-item dock-time" id="tray-time" type="button" title="通知中心" aria-label="通知中心"><span id="tray-time-text">00:00</span></button>
     </div>
-  </div>
+  </nav>
 
-  <!-- 开始菜单 -->
-  <div id="start-menu">
-    <div class="search-box"><input type="text" placeholder="搜索应用..." id="start-search"></div>
+  <section id="start-menu" class="glass-surface" aria-label="应用中心">
+    <div class="launcher-header"><h1>应用</h1><button class="launcher-close" type="button" aria-label="关闭应用中心">×</button></div>
+    <label class="search-box" for="start-search">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"></circle><path d="m13 13 4 4"></path></svg>
+      <input type="search" placeholder="搜索应用、文件和操作" id="start-search" aria-label="搜索应用、文件和操作" autocomplete="off">
+      <kbd>⌘ K</kbd>
+    </label>
+    <div class="launcher-section-title">继续使用</div>
+    <div class="recent-apps" id="recent-apps"></div>
+    <div class="launcher-section-title launcher-all-title">所有应用 <span id="launcher-result-count"></span></div>
     <div class="app-list" id="app-list"></div>
-  </div>
+  </section>
 
-  <!-- 通知中心 -->
-  <div id="notification-center">
-    <div class="nc-header">通知中心</div>
+  <section id="spotlight" class="spotlight-overlay" role="dialog" aria-modal="true" aria-label="聚焦搜索">
+    <div class="spotlight-panel glass-surface">
+      <label class="spotlight-search" for="spotlight-input">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"></circle><path d="m15 15 5 5"></path></svg>
+        <input id="spotlight-input" type="search" placeholder="搜索应用，或输入“打开 计算器”" aria-label="聚焦搜索" autocomplete="off">
+        <kbd>ESC</kbd>
+      </label>
+      <div class="spotlight-results" id="spotlight-results"></div>
+      <div class="spotlight-help"><span>↑↓ 选择</span><span>↵ 打开</span><span>数据仅保存在本地</span></div>
+    </div>
+  </section>
+
+  <aside id="notification-center" class="glass-surface" aria-label="通知中心">
+    <div class="nc-header-row"><div><span class="nc-overline">系统</span><div class="nc-header">通知中心</div></div><span class="nc-date" id="nc-date">今天</span></div>
     <div class="nc-empty">无新通知</div>
+    <div class="control-grid">
+      <button type="button" class="control-tile active" data-control="network"><span>⌁</span><strong>网络</strong><small>已连接</small></button>
+      <button type="button" class="control-tile" data-control="focus"><span>☾</span><strong>专注</strong><small>未开启</small></button>
+    </div>
     <div class="nc-slider">
-      <label>🔊 音量</label>
+      <label for="volume-slider"><span>◖</span><span>音量</span><output id="volume-output">70%</output></label>
       <input type="range" min="0" max="100" value="70" id="volume-slider">
     </div>
-  </div>
+  </aside>
 
-  <!-- 右键菜单 -->
-  <div id="context-menu">
-    <div class="menu-item" data-action="refresh"><span class="menu-icon">🔄</span> 刷新桌面</div>
+  <div id="context-menu" class="glass-surface" role="menu">
+    <button class="menu-item" type="button" data-action="refresh" role="menuitem"><span class="menu-icon">↻</span> 刷新桌面</button>
     <div class="menu-divider"></div>
-    <div class="menu-item" data-action="settings"><span class="menu-icon">⚙️</span> 显示设置</div>
-    <div class="menu-item" data-action="about"><span class="menu-icon">ℹ️</span> 关于 Bos</div>
+    <button class="menu-item" type="button" data-action="settings" role="menuitem"><span class="menu-icon">⚙</span> 显示设置</button>
+    <button class="menu-item" type="button" data-action="about" role="menuitem"><span class="menu-icon">ⓘ</span> 关于 Bos</button>
   </div>
 
-  <!-- 窗口容器 -->
-  <div id="windows-container"></div>
+  <div id="windows-container" aria-live="polite"></div>
 
   <!-- 核心模块 -->
   <script src="js/core/state.js"></script>
+  <script src="js/core/desktop-utils.js"></script>
   <script src="js/core/ui.js"></script>
   <script src="js/core/window.js"></script>
 

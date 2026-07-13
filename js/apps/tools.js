@@ -319,6 +319,7 @@ function renderWeather(container) {
     document.getElementById('weather-city').addEventListener('change', function(e) {
       selectedCity = e.target.value;
       localStorage.setItem('bos-weather-city', selectedCity);
+      if (typeof notifyBosDataChange === 'function') notifyBosDataChange({ type: 'weather', city: selectedCity });
       render();
     });
   }
@@ -449,7 +450,15 @@ function renderScreenshot(container) {
 
 // 待办事项
 function renderTodo(container) {
-  var todos = JSON.parse(localStorage.getItem('bos-todos') || '[]');
+  var todos = [];
+  try {
+    var savedTodos = JSON.parse(localStorage.getItem('bos-todos') || '[]');
+    todos = Array.isArray(savedTodos) ? savedTodos : [];
+  } catch (e) {}
+  function persistTodos() {
+    localStorage.setItem('bos-todos', JSON.stringify(todos));
+    if (typeof notifyBosDataChange === 'function') notifyBosDataChange({ type: 'todos' });
+  }
   function render() {
     var todosHtml = todos.map(function(todo, i) {
       return '<div class="todo-item' + (todo.done ? ' done' : '') + '"><input type="checkbox" ' + (todo.done ? 'checked' : '') + ' data-index="' + i + '"><span>' + escapeHtml(todo.text) + '</span><button class="todo-delete" data-index="' + i + '">✕</button></div>';
@@ -457,13 +466,16 @@ function renderTodo(container) {
     container.innerHTML = '<div class="todo-app"><div class="todo-header">✅ 待办事项</div><div class="todo-input-row"><input type="text" id="todo-input" placeholder="添加新任务..."><button id="todo-add">+</button></div><div class="todo-list">' + (todosHtml || '<div style="color:var(--text-tertiary);padding:20px;text-align:center">暂无任务</div>') + '</div><div class="todo-stats">已完成: ' + todos.filter(function(t) { return t.done; }).length + ' / ' + todos.length + '</div></div>';
     document.getElementById('todo-add').addEventListener('click', function() {
       var input = document.getElementById('todo-input');
-      if (input.value.trim()) { todos.push({ text: input.value.trim(), done: false }); localStorage.setItem('bos-todos', JSON.stringify(todos)); render(); }
+      if (input.value.trim()) { todos.push({ text: input.value.trim(), done: false }); persistTodos(); render(); }
+    });
+    document.getElementById('todo-input').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') { e.preventDefault(); document.getElementById('todo-add').click(); }
     });
     container.querySelectorAll('.todo-item input[type="checkbox"]').forEach(function(cb) {
-      cb.addEventListener('change', function() { todos[parseInt(cb.dataset.index)].done = cb.checked; localStorage.setItem('bos-todos', JSON.stringify(todos)); render(); });
+      cb.addEventListener('change', function() { todos[parseInt(cb.dataset.index)].done = cb.checked; persistTodos(); render(); });
     });
     container.querySelectorAll('.todo-delete').forEach(function(btn) {
-      btn.addEventListener('click', function() { todos.splice(parseInt(btn.dataset.index), 1); localStorage.setItem('bos-todos', JSON.stringify(todos)); render(); });
+      btn.addEventListener('click', function() { todos.splice(parseInt(btn.dataset.index), 1); persistTodos(); render(); });
     });
   }
   render();

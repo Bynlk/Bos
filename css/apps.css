@@ -332,3 +332,255 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.1); }
 .flip-coin { width: 100px; height: 100px; margin: 0 auto 20px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 36px; color: var(--text-inverse); box-shadow: var(--shadow-md); }
 .flip-app button { padding: 12px 32px; border: none; border-radius: var(--radius-md); background: var(--accent); color: var(--text-inverse); font-size: var(--font-size-base); font-family: var(--font-family); cursor: pointer; margin-bottom: 16px; }
 .flip-stats { font-size: var(--font-size-sm); color: var(--text-secondary); }
+
+/* ========================================
+   Liquid Glass application harmonization
+   ======================================== */
+
+.window-content,
+.browser-app,
+.settings-app,
+.file-manager,
+.calculator,
+.clock-app,
+.calendar-app,
+.notepad-app,
+.monitor-app,
+.screenshot-app,
+.todo-app,
+.color-app,
+.base64-app,
+.json-app,
+.regex-app,
+.md-app,
+.timer-app,
+.random-app,
+.flip-app,
+.weather-app {
+  background: linear-gradient(145deg, var(--bg-primary), var(--bg-secondary));
+}
+
+.browser-app .browser-toolbar,
+.file-manager .fm-toolbar,
+.notepad-toolbar,
+.md-header {
+  min-height: 48px;
+  padding: 9px 14px;
+  background: rgba(255,255,255,.16);
+  border-bottom-color: var(--border);
+}
+
+.browser-app .browser-toolbar button,
+.file-manager .fm-toolbar button,
+.notepad-toolbar button,
+.calendar-header button,
+.clock-btn {
+  border: 1px solid rgba(255,255,255,.36);
+  background: rgba(255,255,255,.3);
+  box-shadow: inset 0 1px rgba(255,255,255,.48);
+  transition: background var(--transition-fast), transform var(--transition-fast), color var(--transition-fast);
+}
+
+.browser-app .browser-toolbar button:hover,
+.file-manager .fm-toolbar button:hover,
+.notepad-toolbar button:hover,
+.calendar-header button:hover,
+.clock-btn:hover {
+  background: rgba(255,255,255,.52);
+  transform: translate3d(0,-1px,0);
+}
+
+.browser-app .browser-toolbar .url-bar,
+.browser-app .browser-start .search-box input,
+.text-input,
+.todo-input-row input,
+.base64-app textarea,
+.json-app textarea,
+.regex-app input,
+.regex-app textarea,
+.md-split textarea,
+.timer-input input,
+.random-inputs input,
+.weather-city-select select {
+  border: 1px solid rgba(255,255,255,.42);
+  background: rgba(255,255,255,.28);
+  box-shadow: inset 0 1px rgba(255,255,255,.42);
+  transition: border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.browser-app .browser-toolbar .url-bar:focus,
+.browser-app .browser-start .search-box input:focus,
+.text-input:focus,
+.todo-input-row input:focus,
+.base64-app textarea:focus,
+.json-app textarea:focus,
+.regex-app input:focus,
+.regex-app textarea:focus,
+.md-split textarea:focus {
+  border-color: color-mix(in srgb, var(--accent) 62%, white);
+  background: rgba(255,255,255,.46);
+  box-shadow: 0 0 0 3px var(--accent-light), inset 0 1px rgba(255,255,255,.52);
+}
+
+.settings-app .settings-nav,
+.file-manager .fm-sidebar {
+  width: 190px;
+  padding: 14px 10px;
+  background: rgba(255,255,255,.14);
+  border-right-color: var(--border);
+}
+
+.settings-app .settings-nav .nav-item,
+.file-manager .fm-sidebar .sidebar-item {
+  min-height: 40px;
+  margin-bottom: 3px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  font-size: 12px;
+}
+
+.settings-app .settings-nav .nav-item.active,
+.file-manager .fm-sidebar .sidebar-item.active {
+  color: var(--text-primary);
+  background: linear-gradient(145deg, rgba(255,255,255,.46), var(--accent-light));
+  box-shadow: inset 0 1px rgba(255,255,255,.58), 0 7px 16px rgba(14,37,71,.08);
+}
+
+.settings-app .settings-content { padding: 26px 30px; }
+.settings-app .settings-content h2 { margin-bottom: 25px; font-family: var(--font-display); font-size: 28px; font-weight: 720; letter-spacing: -.045em; }
+.settings-app .settings-section { margin-bottom: 24px; }
+.settings-app .settings-section h3 { margin: 0 3px 9px; font-size: 10px; font-weight: 740; letter-spacing: .1em; }
+.settings-app .settings-card,
+.monitor-card,
+.clock-stopwatch-display,
+.regex-result,
+.pwd-result,
+.dict-result,
+.unit-result,
+.qr-preview {
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 18px;
+  background: rgba(255,255,255,.22);
+  box-shadow: inset 0 1px rgba(255,255,255,.42), 0 10px 26px rgba(11,34,68,.06);
+}
+.settings-app .setting-row { min-height: 54px; padding: 12px 15px; }
+.settings-app .setting-row label { font-size: 13px; }
+.theme-toggle { background: rgba(56,81,115,.12); }
+.theme-toggle button { min-height: 34px; padding: 7px 15px; font-size: 11px; }
+.theme-toggle button.active { background: rgba(255,255,255,.58); box-shadow: inset 0 1px rgba(255,255,255,.72), 0 6px 14px rgba(11,34,68,.1); }
+.toggle-label { background: rgba(73,95,126,.2); box-shadow: inset 0 1px 2px rgba(12,34,63,.12); }
+.toggle-label::after { box-shadow: 0 3px 8px rgba(10,30,60,.2); }
+
+.file-manager .fm-breadcrumb { min-height: 45px; background: rgba(255,255,255,.08); }
+.file-manager .fm-content { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; padding: 18px; }
+.file-manager .fm-item { min-height: 96px; border: 1px solid transparent; border-radius: 18px; }
+.file-manager .fm-item:hover { border-color: rgba(255,255,255,.36); background: rgba(255,255,255,.28); box-shadow: inset 0 1px rgba(255,255,255,.36); }
+
+.calculator { padding: 12px; gap: 10px; }
+.calculator .calc-display { min-height: 88px; padding: 14px 12px; font-family: var(--font-display); font-size: 44px; letter-spacing: -.05em; }
+.calculator .calc-buttons { gap: 7px; padding: 0; background: transparent; }
+.calculator .calc-btn { min-height: 54px; border-radius: 16px; background: rgba(255,255,255,.3); box-shadow: inset 0 1px rgba(255,255,255,.38); font-size: 19px; transition: background var(--transition-fast), transform var(--transition-fast); }
+.calculator .calc-btn:hover { background: rgba(255,255,255,.5); transform: translate3d(0,-1px,0); }
+.calculator .calc-btn:active { transform: scale(.95); }
+.calculator .calc-btn.operator { color: var(--accent); background: var(--accent-light); }
+.calculator .calc-btn.equals { color: #fff; background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 78%, white), var(--accent)); box-shadow: inset 0 1px rgba(255,255,255,.34), 0 8px 18px var(--accent-light); }
+
+.sticky-app { background: linear-gradient(145deg, #fff8c9, #f5dd83); }
+.dark .sticky-app { background: linear-gradient(145deg, #423a20, #2b281d); }
+.sticky-app .sticky-header { min-height: 46px; background: rgba(255,255,255,.18); border-bottom: 1px solid rgba(86,68,8,.1); }
+.sticky-note { border: 1px solid rgba(255,255,255,.5); border-radius: 18px; background: rgba(255,255,255,.58); box-shadow: inset 0 1px rgba(255,255,255,.7), 0 12px 26px rgba(104,77,2,.11); }
+.dark .sticky-note { background: rgba(28,27,22,.64); }
+
+.terminal-app { padding: 18px; color: #dce8ff; background: radial-gradient(ellipse at 20% 0, #172846, #09111f 62%); font-size: 12px; }
+.terminal-app .terminal-line .prompt, .terminal-app .terminal-input-line .prompt { color: #68e6bd; }
+.terminal-app .terminal-line .output { color: #94a8c7; }
+
+.weather-app { padding: 20px 24px; }
+.weather-current { margin-bottom: 18px; }
+.weather-main { margin: 6px 0; }
+.weather-temp-large { font-family: var(--font-display); font-size: 54px; letter-spacing: -.06em; }
+.weather-forecast { gap: 8px; padding: 13px 0; }
+.weather-day { border: 1px solid rgba(255,255,255,.32); border-radius: 17px; background: rgba(255,255,255,.22); box-shadow: inset 0 1px rgba(255,255,255,.38); }
+
+.calendar-day { min-height: 34px; border-radius: 11px; }
+.calendar-day.today { box-shadow: inset 0 1px rgba(255,255,255,.4), 0 6px 14px var(--accent-light); }
+.notepad-content { padding: 22px; background: rgba(255,255,255,.16); line-height: 1.75; }
+.monitor-bar-fill { background: linear-gradient(90deg, #53d9c0, var(--accent)); }
+
+.todo-app { padding: 24px; }
+.todo-header { font-family: var(--font-display); font-size: 24px; letter-spacing: -.04em; }
+.todo-input-row { margin-bottom: 19px; }
+.todo-input-row input { min-height: 44px; }
+.todo-input-row button,
+.base64-buttons button,
+.json-app button,
+.regex-app button,
+.timer-controls button,
+.random-app button,
+.flip-app button,
+.screenshot-btn {
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 14px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 78%, white), var(--accent));
+  box-shadow: inset 0 1px rgba(255,255,255,.35), 0 9px 18px var(--accent-light);
+  transition: transform var(--transition-fast), filter var(--transition-fast);
+}
+.todo-input-row button:hover,
+.base64-buttons button:hover,
+.json-app button:hover,
+.regex-app button:hover,
+.timer-controls button:hover,
+.random-app button:hover,
+.flip-app button:hover,
+.screenshot-btn:hover { filter: brightness(1.05); transform: translate3d(0,-1px,0); }
+.todo-input-row button:active,
+.base64-buttons button:active,
+.json-app button:active,
+.regex-app button:active,
+.timer-controls button:active,
+.random-app button:active,
+.flip-app button:active,
+.screenshot-btn:active { transform: scale(.97); }
+.todo-item { min-height: 46px; border: 1px solid transparent; border-radius: 14px; }
+.todo-item:hover { border-color: rgba(255,255,255,.32); background: rgba(255,255,255,.24); }
+.todo-item input[type='checkbox'] { accent-color: var(--accent); }
+
+.md-split textarea { border-right-color: var(--border); }
+.md-output { background: rgba(255,255,255,.13); }
+.timer-display, .random-result, .clock-time, .stopwatch-time { font-family: var(--font-display); letter-spacing: -.055em; }
+.flip-coin { background: linear-gradient(145deg, #ffd36a, #e8a72e); border: 1px solid rgba(255,255,255,.52); box-shadow: inset 0 2px rgba(255,255,255,.42), 0 18px 36px rgba(156,101,8,.22); }
+
+.dark .browser-app .browser-toolbar button,
+.dark .file-manager .fm-toolbar button,
+.dark .notepad-toolbar button,
+.dark .settings-app .settings-card,
+.dark .monitor-card,
+.dark .clock-stopwatch-display,
+.dark .weather-day,
+.dark .todo-item:hover,
+.dark .calculator .calc-btn { background: rgba(255,255,255,.055); border-color: rgba(255,255,255,.08); }
+.dark .browser-app .browser-toolbar .url-bar,
+.dark .text-input,
+.dark .todo-input-row input,
+.dark .base64-app textarea,
+.dark .json-app textarea,
+.dark .regex-app input,
+.dark .regex-app textarea,
+.dark .md-split textarea,
+.dark .weather-city-select select { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.1); }
+.dark .theme-toggle button.active { background: rgba(255,255,255,.13); }
+
+@media (max-width: 767px) {
+  .settings-app .settings-nav, .file-manager .fm-sidebar { width: 76px; padding-inline: 7px; }
+  .settings-app .settings-nav .nav-item, .file-manager .fm-sidebar .sidebar-item { justify-content: center; padding-inline: 7px; font-size: 0; }
+  .settings-app .settings-nav .nav-item span, .file-manager .fm-sidebar .sidebar-item span:first-child { font-size: 19px; }
+  .settings-app .settings-content { padding: 20px 16px; }
+  .settings-app .setting-row { align-items: flex-start; gap: 12px; flex-direction: column; }
+  .settings-app .setting-row .control, .text-input { width: 100%; }
+  .file-manager .fm-content { grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); padding: 12px; }
+  .browser-app .browser-toolbar { gap: 4px; padding-inline: 7px; }
+  .browser-app .browser-toolbar button { width: 36px; }
+  .md-split { flex-direction: column; }
+  .md-split textarea { border-right: 0; border-bottom: 1px solid var(--border); }
+  .weather-app, .todo-app { padding: 18px; }
+}

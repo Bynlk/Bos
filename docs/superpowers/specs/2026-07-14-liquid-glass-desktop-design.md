@@ -117,3 +117,19 @@ The accepted primary reference is `docs/superpowers/specs/assets/bos-liquid-glas
 
 - The built-in image generation surface is unavailable in this session. The visual concept is therefore a deterministic SVG design artifact rather than an AI-generated bitmap. This keeps the specification reproducible and avoids requiring an API key.
 - No external framework, icon package, font download, or runtime dependency is added.
+
+## Implementation fidelity ledger
+
+| Comparison point | Concept evidence | Implemented evidence | Resolution |
+| --- | --- | --- | --- |
+| Wallpaper | Deep navy field with cyan lower-left and iris/coral right glow | CSS radial and linear layers reproduce the same directional color balance | Matched |
+| Shell layout | 38px top bar, left widget rail, centered launcher, bottom Dock | Browser render preserves the same four anchor regions at 1440x900 | Matched |
+| Glass material | Cool translucent panels, white specular edge, soft depth | Fixed shell surfaces combine tinted fill, blur/saturation, inner highlight, rim, and ambient shadow | Matched |
+| Typography | Lightweight tabular time, compact system chrome, strong launcher heading | SF/Segoe variable system stack with explicit display and control scales | Matched |
+| Launcher | Search, four recent apps, all-app area | Same hierarchy; full 21-app inventory scrolls inside a slightly taller panel | Intentional functional extension |
+| Dock | Centered floating glass capsule with pinned and system controls | Pinned, running, active, network, volume, and time states are interactive | Matched and functional |
+| Desktop data | Today and task widgets | Time/date/weather update live; tasks reflect persisted local data | Matched and functional |
+| Responsive behavior | Compact continuation required | At 390x844 the launcher becomes a bottom sheet and windows become full-screen with no page overflow | Matched |
+| Icon treatment | Simple colored plates with concise glyphs | Dock uses code-native glyph plates; application inventory preserves the original recognizable emoji set in unified plates | Intentional continuity choice |
+
+Above-the-fold copy matches the concept for `BOS`, `桌面`, `文件`, `应用`, `搜索应用、文件和操作`, `继续使用`, and `所有应用`. The only added launcher copy is the live `21 个` result count; the close glyph is an interaction control rather than decorative copy.

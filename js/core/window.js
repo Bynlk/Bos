@@ -13,6 +13,8 @@ function createWindow(appId) {
   win.className = 'window opening active';
   win.id = `window-${appId}`;
   win.setAttribute('data-app', appId);
+  win.setAttribute('role', 'dialog');
+  win.setAttribute('aria-label', app.name);
 
   const offsetX = (Math.random() - 0.5) * 60;
   const offsetY = (Math.random() - 0.5) * 60;
@@ -28,17 +30,18 @@ function createWindow(appId) {
   win.innerHTML = `
     <div class="titlebar" data-window="${appId}">
       <div class="window-controls">
-        <div class="dot close" data-action="close" title="${t('closeWindow')}">
+        <button class="dot close" type="button" data-action="close" title="${t('closeWindow')}" aria-label="${t('closeWindow')}">
           <svg viewBox="0 0 12 12"><path d="M3.5 3.5l5 5M8.5 3.5l-5 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
-        </div>
-        <div class="dot minimize" data-action="minimize" title="${t('minimizeWindow') || 'Minimize'}">
+        </button>
+        <button class="dot minimize" type="button" data-action="minimize" title="${t('minimizeWindow') || 'Minimize'}" aria-label="${t('minimizeWindow') || 'Minimize'}">
           <svg viewBox="0 0 12 12"><path d="M2.5 6h7" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
-        </div>
-        <div class="dot maximize" data-action="maximize" title="${t('maximizeWindow') || 'Maximize'}">
+        </button>
+        <button class="dot maximize" type="button" data-action="maximize" title="${t('maximizeWindow') || 'Maximize'}" aria-label="${t('maximizeWindow') || 'Maximize'}">
           <svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
-        </div>
+        </button>
       </div>
       <div class="title">${app.name}</div>
+      <div class="window-app-mark"><span class="mark-dot"></span><span>本地</span></div>
     </div>
     <div class="window-content" id="content-${appId}"></div>
     <div class="resize-handle" data-window="${appId}"></div>
@@ -77,6 +80,7 @@ function openApp(appId) {
   } else {
     createWindow(appId);
   }
+  if (typeof recordRecentApp === 'function') recordRecentApp(appId);
 }
 
 function closeWindow(appId) {
@@ -127,11 +131,10 @@ function maximizeWindow(appId) {
     win.dataset.prevTop = win.style.top;
     win.dataset.prevWidth = win.style.width;
     win.dataset.prevHeight = win.style.height;
-    const isTop = Bos.settings.taskbarPos === 'top';
     win.style.left = '0';
-    win.style.top = isTop ? '48px' : '0';
+    win.style.top = '0';
     win.style.width = '100%';
-    win.style.height = 'calc(100vh - 48px)';
+    win.style.height = '100%';
     win.style.borderRadius = '0';
     win.dataset.maximized = 'true';
   }

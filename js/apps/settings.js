@@ -58,6 +58,7 @@ function renderSettings(container) {
             Bos.settings.theme = btn.dataset.theme;
             applyTheme();
             saveSettings();
+            notifyBosDataChange({ type: 'settings', key: 'theme' });
             contentArea.querySelectorAll('.theme-toggle button').forEach(function(b) { b.classList.remove('active'); });
             btn.classList.add('active');
           });
@@ -68,6 +69,7 @@ function renderSettings(container) {
             applyAccentColor(color);
             Bos.settings.accentColor = color;
             saveSettings();
+            notifyBosDataChange({ type: 'settings', key: 'accentColor' });
             contentArea.querySelectorAll('.accent-dot').forEach(function(d) { d.classList.remove('active'); });
             dot.classList.add('active');
           });
@@ -128,6 +130,7 @@ function renderSettings(container) {
           valueEl.textContent = slider.value + 'px';
           applyFontSize();
           saveSettings();
+          notifyBosDataChange({ type: 'settings', key: 'fontSize' });
         });
         contentArea.querySelector('#anim-toggle').addEventListener('change', function(e) {
           Bos.settings.animations = e.target.checked;
@@ -139,34 +142,11 @@ function renderSettings(container) {
         });
         contentArea.querySelector('#taskbar-pos').addEventListener('change', function(e) {
           Bos.settings.taskbarPos = e.target.value;
-          var taskbar = document.getElementById('taskbar');
-          var desktop = document.getElementById('desktop');
-          if (taskbar && desktop) {
-            if (e.target.value === 'top') {
-              taskbar.style.top = '0';
-              taskbar.style.bottom = 'auto';
-              desktop.style.top = '48px';
-              desktop.style.bottom = '0';
-            } else {
-              taskbar.style.top = 'auto';
-              taskbar.style.bottom = '0';
-              desktop.style.top = '0';
-              desktop.style.bottom = '48px';
-            }
-          }
+          document.body.classList.toggle('dock-top', e.target.value === 'top');
           saveSettings();
+          notifyBosDataChange({ type: 'settings', key: 'taskbarPos' });
         });
-        // 应用已保存的任务栏设置
-        var taskbar = document.getElementById('taskbar');
-        var desktop = document.getElementById('desktop');
-        if (taskbar && desktop) {
-          if (Bos.settings.taskbarPos === 'top') {
-            taskbar.style.top = '0';
-            taskbar.style.bottom = 'auto';
-            desktop.style.top = '48px';
-            desktop.style.bottom = '0';
-          }
-        }
+        document.body.classList.toggle('dock-top', Bos.settings.taskbarPos === 'top');
         break;
 
       case 'sound':
@@ -196,6 +176,7 @@ function renderSettings(container) {
           Bos.settings.volume = parseInt(volSlider.value);
           volValue.textContent = volSlider.value + '%';
           saveSettings();
+          notifyBosDataChange({ type: 'settings', key: 'volume' });
         });
         contentArea.querySelector('#sound-toggle').addEventListener('change', function(e) {
           Bos.settings.soundEnabled = e.target.checked;
@@ -237,6 +218,7 @@ function renderSettings(container) {
           if (typeof updateLockScreenAccount === 'function') {
             updateLockScreenAccount();
           }
+          notifyBosDataChange({ type: 'settings', key: 'accountName' });
         });
         contentArea.querySelector('#avatar-select').addEventListener('change', function(e) {
           Bos.settings.avatar = e.target.value;
@@ -246,6 +228,7 @@ function renderSettings(container) {
           if (typeof updateLockScreenAccount === 'function') {
             updateLockScreenAccount();
           }
+          notifyBosDataChange({ type: 'settings', key: 'avatar' });
         });
         break;
 

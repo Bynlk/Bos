@@ -3,6 +3,32 @@
  * 锁屏、桌面、任务栏、开始菜单、通知中心、右键菜单、桌面快捷方式
  */
 
+var ShellState = {
+  recentApps: [],
+  spotlightIndex: 0,
+  spotlightResults: []
+};
+
+function loadRecentApps() {
+  try {
+    var saved = JSON.parse(localStorage.getItem('bos-recent-apps') || '[]');
+    ShellState.recentApps = Array.isArray(saved) ? saved.filter(function(id) { return Bos.apps[id]; }).slice(0, 8) : [];
+  } catch (e) {
+    ShellState.recentApps = [];
+  }
+}
+
+function recordRecentApp(appId) {
+  if (!Bos.apps[appId]) return;
+  ShellState.recentApps = [appId].concat(ShellState.recentApps.filter(function(id) { return id !== appId; })).slice(0, 8);
+  try { localStorage.setItem('bos-recent-apps', JSON.stringify(ShellState.recentApps)); } catch (e) {}
+  renderDesktopWidgets();
+}
+
+function notifyBosDataChange(detail) {
+  document.dispatchEvent(new CustomEvent('bos:datachange', { detail: detail || {} }));
+}
+
 // 桌面快捷方式管理
 function loadDesktopShortcuts() {
   try {
@@ -24,12 +50,20 @@ function updateTime() {
   const dateStr = now.toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
 
   const trayTime = document.getElementById('tray-time-text');
+  const menuTime = document.getElementById('menu-time-text');
   const lockTime = document.getElementById('lock-time');
   const lockDate = document.getElementById('lock-date');
+  const widgetTime = document.getElementById('widget-time');
+  const widgetDate = document.getElementById('widget-date');
+  const ncDate = document.getElementById('nc-date');
 
   if (trayTime) trayTime.textContent = timeStr;
+  if (menuTime) menuTime.textContent = now.toLocaleDateString(locale, { month: 'numeric', day: 'numeric', weekday: 'short' }) + ' ' + timeStr;
   if (lockTime) lockTime.textContent = fullTimeStr;
   if (lockDate) lockDate.textContent = dateStr;
+  if (widgetTime) widgetTime.textContent = timeStr;
+  if (widgetDate) widgetDate.textContent = now.toLocaleDateString(locale, { month: 'long', day: 'numeric', weekday: 'long' });
+  if (ncDate) ncDate.textContent = now.toLocaleDateString(locale, { month: 'long', day: 'numeric' });
 }
 
 function applyAccentColor(color) {
@@ -56,10 +90,7 @@ function applyAccentColor(color) {
 
 function applyTheme() {
   document.body.classList.toggle('dark', Bos.settings.theme === 'dark');
-  const desktop = document.getElementById('desktop');
-  if (desktop) {
-    desktop.style.background = Bos.settings.theme === 'dark' ? '#2d2d2d' : '#e8e4df';
-  }
+  document.body.classList.toggle('dock-top', Bos.settings.taskbarPos === 'top');
 }
 
 function applyFontSize() {
@@ -98,6 +129,13 @@ var easterEggMessages = [
 function initLockScreen() {
   const lockScreen = document.getElementById('lock-screen');
   if (!lockScreen) return;
+
+  function unlock() {
+    if (lockScreen.classList.contains('unlocking')) return;
+    lockScreen.classList.add('unlocking');
+    setTimeout(function() { lockScreen.style.display = 'none'; }, 700);
+    scheduleEasterEgg();
+  }
   
   // 更新锁屏界面的头像和账户名
   updateLockScreenAccount();
@@ -111,19 +149,13 @@ function initLockScreen() {
   
   // 如果设置了自动解锁，延迟后自动解锁
   if (Bos.settings.autoUnlock) {
-    setTimeout(function() {
-      lockScreen.classList.add('unlocking');
-      setTimeout(function() { lockScreen.style.display = 'none'; }, 600);
-      scheduleEasterEgg();
-    }, 1500);
+    setTimeout(unlock, 1500);
     return;
   }
   
-  lockScreen.addEventListener('click', () => {
-    lockScreen.classList.add('unlocking');
-    setTimeout(() => { lockScreen.style.display = 'none'; }, 600);
-    // 解锁后设置随机彩蛋定时器
-    scheduleEasterEgg();
+  lockScreen.addEventListener('click', unlock);
+  lockScreen.addEventListener('keydown', function(e) {
+    if (e.key !== 'Tab') unlock();
   });
 }
 
@@ -189,9 +221,39 @@ function showEasterEgg() {
   }, 8000);
 }
 
+function renderDesktopWidgets() {
+  var city = localStorage.getItem('bos-weather-city') || '上海市';
+  var cityLabel = city.replace(/市$/, '');
+  var weatherMap = {
+    '北京市': '23° 晴', '上海市': '24° 多云', '广州市': '29° 阵雨', '深圳市': '30° 多云',
+    '杭州市': '25° 多云', '成都市': '22° 小雨', '重庆市': '27° 多云', '武汉市': '28° 晴',
+    '西安市': '26° 晴', '南京市': '26° 多云', '苏州市': '25° 多云', '天津市': '24° 晴'
+  };
+  var locationEl = document.getElementById('widget-location');
+  var weatherEl = document.getElementById('widget-weather');
+  if (locationEl) locationEl.textContent = '今天 · ' + cityLabel;
+  if (weatherEl) weatherEl.textContent = weatherMap[city] || '24° 多云';
+
+  var tasksEl = document.getElementById('widget-tasks');
+  if (!tasksEl) return;
+  var todos = [];
+  try {
+    var savedTodos = JSON.parse(localStorage.getItem('bos-todos') || '[]');
+    todos = Array.isArray(savedTodos) ? savedTodos.slice(0, 3) : [];
+  } catch (e) {}
+  if (!todos.length) {
+    tasksEl.innerHTML = '<div class="widget-empty">还没有任务，给今天一个清晰的开始。</div>';
+    return;
+  }
+  tasksEl.innerHTML = todos.map(function(todo) {
+    return '<div class="widget-task' + (todo.done ? ' done' : '') + '"><span class="widget-task-dot"></span><span>' + escapeHtml(todo.text) + '</span></div>';
+  }).join('');
+}
+
 function initDesktop() {
-  const desktop = document.getElementById('desktop');
+  const desktop = document.getElementById('desktop-icons');
   if (!desktop) return;
+  desktop.innerHTML = '';
   
   // 加载桌面快捷方式
   loadDesktopShortcuts();
@@ -216,14 +278,20 @@ function initDesktop() {
     el.className = 'desktop-icon';
     el.setAttribute('data-app', item.id);
     el.innerHTML = `<div class="icon">${item.icon}</div><div class="label">${item.name}</div>`;
+    el.setAttribute('role', 'button');
+    el.setAttribute('tabindex', '0');
+    el.setAttribute('aria-label', '打开' + item.name);
     el.addEventListener('dblclick', () => openApp(item.id));
+    el.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openApp(item.id); }
+    });
     desktop.appendChild(el);
   });
 }
 
 // 刷新桌面图标
 function refreshDesktopIcons() {
-  const desktop = document.getElementById('desktop');
+  const desktop = document.getElementById('desktop-icons');
   if (!desktop) return;
   desktop.innerHTML = '';
   initDesktop();
@@ -255,10 +323,13 @@ function updateTaskbar() {
   Bos.openApps.forEach(appId => {
     const app = Bos.apps[appId];
     if (!app) return;
-    const el = document.createElement('div');
-    el.className = 'taskbar-app' + (Bos.activeWindowId === appId ? ' active' : '');
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'taskbar-app dock-app running' + (Bos.activeWindowId === appId ? ' active' : '');
     el.setAttribute('data-app', appId);
-    el.innerHTML = `<span class="app-icon">${app.icon}</span>`;
+    el.setAttribute('aria-label', app.name + (Bos.activeWindowId === appId ? '，当前窗口' : '，正在运行'));
+    el.title = app.name;
+    el.innerHTML = `<span class="dock-icon">${app.icon}</span>`;
     el.addEventListener('click', () => {
       const win = Bos.windows[appId];
       if (win && win.style.display !== 'none' && Bos.activeWindowId === appId) {
@@ -269,6 +340,9 @@ function updateTaskbar() {
     });
     container.appendChild(el);
   });
+
+  var activeName = document.getElementById('active-app-name');
+  if (activeName) activeName.textContent = Bos.activeWindowId && Bos.apps[Bos.activeWindowId] ? Bos.apps[Bos.activeWindowId].name : '桌面';
 }
 
 function initStartMenu() {
@@ -276,17 +350,51 @@ function initStartMenu() {
   const startMenu = document.getElementById('start-menu');
   const searchInput = document.getElementById('start-search');
   const appList = document.getElementById('app-list');
+  const recentApps = document.getElementById('recent-apps');
+  const resultCount = document.getElementById('launcher-result-count');
+  const closeBtn = startMenu?.querySelector('.launcher-close');
+  const menuBrand = document.getElementById('menu-brand');
   if (!startBtn || !startMenu || !searchInput || !appList) return;
 
-  function renderApps(filter = '') {
+  function openAndClose(appId) {
+    openApp(appId);
+    startMenu.classList.remove('visible');
+    searchInput.value = '';
+    renderApps('');
+  }
+
+  function renderRecent() {
+    if (!recentApps) return;
+    var preferred = ShellState.recentApps.concat(['todo', 'sticky', 'terminal', 'my-computer']);
+    var ids = Array.from(new Set(preferred)).filter(function(id) { return Bos.apps[id]; }).slice(0, 4);
+    recentApps.innerHTML = '';
+    ids.forEach(function(id) {
+      var app = Bos.apps[id];
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'recent-app';
+      button.setAttribute('aria-label', '打开' + app.name);
+      button.innerHTML = '<span class="app-plate">' + app.icon + '</span><span class="recent-app-name">' + app.name + '</span>';
+      button.addEventListener('click', function() { openAndClose(id); });
+      recentApps.appendChild(button);
+    });
+  }
+
+  function renderApps(filter) {
     appList.innerHTML = '';
-    const filterLower = filter.toLowerCase();
-    Object.entries(Bos.apps).forEach(([id, app]) => {
-      if (filter && !app.name.toLowerCase().includes(filterLower)) return;
+    var ranked = BosDesktopUtils.rankApps(Bos.apps, filter || '', ShellState.recentApps);
+    if (resultCount) resultCount.textContent = ranked.length + ' 个';
+    if (!ranked.length) {
+      appList.innerHTML = '<div class="launcher-empty">没有找到匹配的应用<br>试试“计算器”或“Markdown”</div>';
+      return;
+    }
+    ranked.forEach(function(result) {
+      var id = result.id;
+      var app = Bos.apps[id];
       const item = document.createElement('div');
       item.className = 'app-item';
       const hasShortcut = Bos.desktopShortcuts.includes(id);
-      item.innerHTML = `<div class="app-icon">${app.icon}</div><div class="app-name">${app.name}</div>` +
+      item.innerHTML = `<button class="app-open-btn" type="button" aria-label="打开${app.name}"><span class="app-icon">${app.icon}</span><span class="app-name">${app.name}</span></button>` +
         `<button class="app-shortcut-btn" data-app="${id}" title="${hasShortcut ? '从桌面移除' : '发送到桌面'}">${hasShortcut ? '✓' : '+'}</button>`;
       
       item.querySelector('.app-shortcut-btn').addEventListener('click', (e) => {
@@ -296,32 +404,32 @@ function initStartMenu() {
         } else {
           addShortcutToDesktop(id);
         }
-        renderApps(filter);
+        renderApps(searchInput.value);
       });
       
-      item.addEventListener('click', (e) => {
-        if (e.target.classList.contains('app-shortcut-btn')) return;
-        openApp(id);
-        startMenu.classList.remove('visible');
-        searchInput.value = '';
-        renderApps();
-      });
+      item.querySelector('.app-open-btn').addEventListener('click', function() { openAndClose(id); });
       appList.appendChild(item);
     });
   }
 
-  renderApps();
-  startBtn.addEventListener('click', (e) => {
+  function toggleLauncher(e) {
     e.stopPropagation();
     const isVisible = startMenu.classList.contains('visible');
-    startMenu.classList.toggle('visible');
+    startMenu.classList.toggle('visible', !isVisible);
     document.getElementById('notification-center')?.classList.remove('visible');
     if (!isVisible) {
       searchInput.value = '';
-      renderApps();
+      renderRecent();
+      renderApps('');
       setTimeout(() => searchInput.focus(), 100);
     }
-  });
+  }
+
+  renderRecent();
+  renderApps('');
+  startBtn.addEventListener('click', toggleLauncher);
+  if (menuBrand) menuBrand.addEventListener('click', toggleLauncher);
+  if (closeBtn) closeBtn.addEventListener('click', function() { startMenu.classList.remove('visible'); });
 
   searchInput.addEventListener('input', () => renderApps(searchInput.value));
   document.addEventListener('click', (e) => {
@@ -333,25 +441,64 @@ function initStartMenu() {
 
 function initNotificationCenter() {
   const trayTime = document.getElementById('tray-time');
+  const menuTime = document.getElementById('menu-time');
+  const menuControlCenter = document.getElementById('menu-control-center');
   const trayWifi = document.getElementById('tray-wifi');
   const trayVolume = document.getElementById('tray-volume');
   const nc = document.getElementById('notification-center');
   const volumeSlider = document.getElementById('volume-slider');
+  const volumeOutput = document.getElementById('volume-output');
+  const networkControl = nc?.querySelector('[data-control="network"]');
+  const focusControl = nc?.querySelector('[data-control="focus"]');
   if (!trayTime || !nc) return;
+
+  var focusEnabled = localStorage.getItem('bos-focus-mode') === 'true';
+  document.body.classList.toggle('focus-mode', focusEnabled);
+  if (focusControl) {
+    focusControl.classList.toggle('active', focusEnabled);
+    focusControl.querySelector('small').textContent = focusEnabled ? '已开启' : '未开启';
+    focusControl.addEventListener('click', function() {
+      focusEnabled = !focusEnabled;
+      localStorage.setItem('bos-focus-mode', String(focusEnabled));
+      document.body.classList.toggle('focus-mode', focusEnabled);
+      focusControl.classList.toggle('active', focusEnabled);
+      focusControl.querySelector('small').textContent = focusEnabled ? '已开启' : '未开启';
+    });
+  }
+
+  if (networkControl) {
+    networkControl.addEventListener('click', function() {
+      var connected = !networkControl.classList.contains('active');
+      networkControl.classList.toggle('active', connected);
+      networkControl.querySelector('small').textContent = connected ? '已连接' : '已断开';
+      var status = document.querySelector('.menu-status');
+      if (status) {
+        status.lastChild.textContent = connected ? '在线' : '离线';
+        status.classList.toggle('offline', !connected);
+      }
+    });
+  }
 
   if (volumeSlider) {
     volumeSlider.value = Bos.settings.volume;
     volumeSlider.addEventListener('input', () => {
       Bos.settings.volume = parseInt(volumeSlider.value);
+      if (volumeOutput) volumeOutput.textContent = Bos.settings.volume + '%';
       saveSettings();
+      notifyBosDataChange({ type: 'settings', key: 'volume' });
     });
+    if (volumeOutput) volumeOutput.textContent = Bos.settings.volume + '%';
   }
 
-  trayTime.addEventListener('click', (e) => {
+  function toggleNotification(e) {
     e.stopPropagation();
     nc.classList.toggle('visible');
     document.getElementById('start-menu')?.classList.remove('visible');
-  });
+  }
+
+  trayTime.addEventListener('click', toggleNotification);
+  if (menuTime) menuTime.addEventListener('click', toggleNotification);
+  if (menuControlCenter) menuControlCenter.addEventListener('click', toggleNotification);
 
   if (trayVolume) {
     trayVolume.addEventListener('click', (e) => {
@@ -372,6 +519,8 @@ function initNotificationCenter() {
 
   document.addEventListener('click', (e) => {
     if (!nc.contains(e.target) && !trayTime.contains(e.target) &&
+        !(menuTime && menuTime.contains(e.target)) &&
+        !(menuControlCenter && menuControlCenter.contains(e.target)) &&
         !(trayVolume && trayVolume.contains(e.target)) &&
         !(trayWifi && trayWifi.contains(e.target))) {
       nc.classList.remove('visible');
@@ -414,18 +563,115 @@ function initContextMenu() {
   });
 }
 
+function renderSpotlightResults(query) {
+  var container = document.getElementById('spotlight-results');
+  if (!container) return;
+  var preferred = ShellState.recentApps.concat(['todo', 'my-computer', 'browser', 'settings']);
+  ShellState.spotlightResults = BosDesktopUtils.rankApps(Bos.apps, query || '', preferred).slice(0, 7);
+  if (ShellState.spotlightIndex >= ShellState.spotlightResults.length) ShellState.spotlightIndex = 0;
+  if (!ShellState.spotlightResults.length) {
+    container.innerHTML = '<div class="launcher-empty">没有匹配结果<br>可以输入“打开 终端”</div>';
+    return;
+  }
+  container.innerHTML = '';
+  ShellState.spotlightResults.forEach(function(result, index) {
+    var app = Bos.apps[result.id];
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'spotlight-result' + (index === ShellState.spotlightIndex ? ' selected' : '');
+    button.setAttribute('data-app', result.id);
+    button.innerHTML = '<span class="app-plate">' + app.icon + '</span>' +
+      '<span class="spotlight-result-copy"><strong>' + app.name + '</strong><span>' + (app.keywords || []).slice(0, 3).join(' · ') + '</span></span>' +
+      '<span class="spotlight-result-key">↵</span>';
+    button.addEventListener('mouseenter', function() {
+      ShellState.spotlightIndex = index;
+      container.querySelectorAll('.spotlight-result').forEach(function(item, itemIndex) {
+        item.classList.toggle('selected', itemIndex === index);
+      });
+    });
+    button.addEventListener('click', function() {
+      openApp(result.id);
+      closeSpotlight();
+    });
+    container.appendChild(button);
+  });
+}
+
+function openSpotlight() {
+  var overlay = document.getElementById('spotlight');
+  var input = document.getElementById('spotlight-input');
+  if (!overlay || !input) return;
+  document.getElementById('start-menu')?.classList.remove('visible');
+  document.getElementById('notification-center')?.classList.remove('visible');
+  overlay.classList.add('visible');
+  ShellState.spotlightIndex = 0;
+  input.value = '';
+  renderSpotlightResults('');
+  setTimeout(function() { input.focus(); }, 60);
+}
+
+function closeSpotlight() {
+  var overlay = document.getElementById('spotlight');
+  if (overlay) overlay.classList.remove('visible');
+}
+
+function initSpotlight() {
+  var trigger = document.getElementById('spotlight-trigger');
+  var overlay = document.getElementById('spotlight');
+  var input = document.getElementById('spotlight-input');
+  if (!overlay || !input) return;
+  if (trigger) trigger.addEventListener('click', openSpotlight);
+  overlay.addEventListener('click', function(e) { if (e.target === overlay) closeSpotlight(); });
+  input.addEventListener('input', function() {
+    ShellState.spotlightIndex = 0;
+    var commandText = input.value.replace(/^(?:open|launch|打开|启动)\s*/i, '');
+    renderSpotlightResults(commandText);
+  });
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowDown' && ShellState.spotlightResults.length) {
+      e.preventDefault();
+      ShellState.spotlightIndex = (ShellState.spotlightIndex + 1) % ShellState.spotlightResults.length;
+      renderSpotlightResults(input.value.replace(/^(?:open|launch|打开|启动)\s*/i, ''));
+    } else if (e.key === 'ArrowUp' && ShellState.spotlightResults.length) {
+      e.preventDefault();
+      ShellState.spotlightIndex = (ShellState.spotlightIndex - 1 + ShellState.spotlightResults.length) % ShellState.spotlightResults.length;
+      renderSpotlightResults(input.value.replace(/^(?:open|launch|打开|启动)\s*/i, ''));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      var command = BosDesktopUtils.resolveCommand(input.value, Bos.apps);
+      var selected = ShellState.spotlightResults[ShellState.spotlightIndex];
+      var appId = command.type === 'app' ? command.appId : selected?.id;
+      if (appId) { openApp(appId); closeSpotlight(); }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeSpotlight();
+    }
+  });
+}
+
+function initShellActions() {
+  document.querySelectorAll('[data-open-app]').forEach(function(button) {
+    button.addEventListener('click', function() { openApp(button.dataset.openApp); });
+  });
+  document.getElementById('menu-files')?.addEventListener('click', function() { openApp('my-computer'); });
+  document.getElementById('menu-view')?.addEventListener('click', function() { openApp('settings'); });
+  document.addEventListener('bos:datachange', renderDesktopWidgets);
+}
+
 function initKeyboardShortcuts() {
   document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSpotlight(); return; }
     if (e.ctrlKey && e.shiftKey && e.key === 'S') { e.preventDefault(); openApp('screenshot'); }
     if (e.ctrlKey && e.shiftKey && e.key === 'C') { e.preventDefault(); openApp('calculator'); }
     if (e.ctrlKey && e.shiftKey && e.key === 'T') { e.preventDefault(); openApp('terminal'); }
     if (e.ctrlKey && e.shiftKey && e.key === 'N') { e.preventDefault(); openApp('notepad'); }
     if (e.key === 'Escape') {
+      closeSpotlight();
       document.getElementById('start-menu')?.classList.remove('visible');
       document.getElementById('notification-center')?.classList.remove('visible');
       document.getElementById('context-menu')?.classList.remove('visible');
     }
-    if (e.ctrlKey && e.key === 'w') {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'w') {
       e.preventDefault();
       if (Bos.activeWindowId) closeWindow(Bos.activeWindowId);
     }
@@ -434,6 +680,7 @@ function initKeyboardShortcuts() {
 
 function initUI() {
   loadSettings();
+  loadRecentApps();
   applyTheme();
   applyFontSize();
   // 应用已保存的强调色
@@ -444,10 +691,14 @@ function initUI() {
   setInterval(updateTime, 1000);
   initLockScreen();
   initDesktop();
+  renderDesktopWidgets();
   initStartMenu();
+  initSpotlight();
   initNotificationCenter();
   initContextMenu();
+  initShellActions();
   initKeyboardShortcuts();
+  updateTaskbar();
   // 应用语言（放在最后，避免影响事件绑定）
   applyLanguage();
 }
@@ -467,7 +718,7 @@ function applyLanguage() {
     
     // 更新开始菜单
     var startSearch = document.getElementById('start-search');
-    if (startSearch) startSearch.placeholder = t('searchPlaceholder');
+    if (startSearch) startSearch.placeholder = Bos.settings.lang === 'en-US' ? 'Search apps, files, and actions' : '搜索应用、文件和操作';
     
     // 更新通知中心
     var ncHeader = document.querySelector('.nc-header');
