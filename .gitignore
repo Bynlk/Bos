@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # OS generated files
 .DS_Store
 .DS_Store?
@@ -15,21 +14,6 @@ Desktop.ini
 
 # Logs
 *.log
-=======
-# OS generated files
-.DS_Store
-.DS_Store?
-Thumbs.db
-ehthumbs.db
-Desktop.ini
 
-# Editor files
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# Logs
-*.log
->>>>>>> 28bb336 (Add files via upload)
+# Local worktrees
+.worktrees/
