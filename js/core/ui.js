@@ -9,17 +9,59 @@ var ShellState = {
   spotlightResults: []
 };
 
-function loadRecentApps() {
+function getAppIconMarkup(appId) {
+  return window.BosIcons ? BosIcons.appIconSvg(appId) : '<span aria-hidden="true">' + escapeHtml(appId.slice(0, 2)) + '</span>';
+}
+
+function applyMotionSettings() {
+  document.body.classList.toggle('no-window-animations', Bos.settings.animations === false);
+  document.body.classList.toggle('no-transitions', Bos.settings.transitions === false);
+}
+
+function updateVolumeControls() {
+  document.querySelectorAll('[data-volume-control]').forEach(function(control) {
+    control.value = Bos.settings.volume;
+  });
+  document.querySelectorAll('[data-volume-output]').forEach(function(output) {
+    output.textContent = Bos.settings.volume + '%';
+  });
+}
+
+function playFeedbackTone() {
+  if (Bos.settings.soundEnabled === false || Bos.settings.volume <= 0) return;
   try {
-    var saved = JSON.parse(localStorage.getItem('bos-recent-apps') || '[]');
-    ShellState.recentApps = Array.isArray(saved) ? saved.filter(function(id) { return Bos.apps[id]; }).slice(0, 8) : [];
-  } catch (e) {
+    var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    var context = new AudioContextClass();
+    var oscillator = context.createOscillator();
+    var gain = context.createGain();
+    oscillator.type = 'sine';
+    oscillator.frequency.value = 660;
+    gain.gain.setValueAtTime(0.0001, context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.006, Bos.settings.volume / 2500), context.currentTime + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.11);
+    oscillator.connect(gain).connect(context.destination);
+    oscillator.start();
+    oscillator.stop(context.currentTime + 0.12);
+    oscillator.addEventListener('ended', function() { context.close(); });
+  } catch (error) {}
+}
+
+function loadRecentApps() {
+  if (Bos.settings.saveHistory === false) {
     ShellState.recentApps = [];
+    localStorage.removeItem('bos-recent-apps');
+    return;
   }
+  ShellState.recentApps = BosDesktopUtils.parseStoredArray(
+    localStorage.getItem('bos-recent-apps'),
+    [],
+    function(id) { return typeof id === 'string' && Boolean(Bos.apps[id]); }
+  ).slice(0, 8);
 }
 
 function recordRecentApp(appId) {
-  if (!Bos.apps[appId]) return;
+  if (!Bos.apps[appId] || Bos.settings.saveHistory === false) return;
   ShellState.recentApps = [appId].concat(ShellState.recentApps.filter(function(id) { return id !== appId; })).slice(0, 8);
   try { localStorage.setItem('bos-recent-apps', JSON.stringify(ShellState.recentApps)); } catch (e) {}
   renderDesktopWidgets();
@@ -31,10 +73,11 @@ function notifyBosDataChange(detail) {
 
 // 桌面快捷方式管理
 function loadDesktopShortcuts() {
-  try {
-    var saved = localStorage.getItem('bos-desktop-shortcuts');
-    if (saved) Bos.desktopShortcuts = JSON.parse(saved);
-  } catch (e) { console.warn('Failed to load desktop shortcuts:', e); }
+  Bos.desktopShortcuts = BosDesktopUtils.parseStoredArray(
+    localStorage.getItem('bos-desktop-shortcuts'),
+    [],
+    function(id) { return typeof id === 'string' && Boolean(Bos.apps[id]); }
+  );
 }
 
 function saveDesktopShortcuts() {
@@ -91,6 +134,7 @@ function applyAccentColor(color) {
 function applyTheme() {
   document.body.classList.toggle('dark', Bos.settings.theme === 'dark');
   document.body.classList.toggle('dock-top', Bos.settings.taskbarPos === 'top');
+  applyMotionSettings();
 }
 
 function applyFontSize() {
@@ -105,7 +149,7 @@ function applyFontSize() {
 // 彩蛋消息列表
 var easterEggMessages = [
   '🌟 你知道吗？Bos 的名字来源于 Bynlk 的 OS',
-  '🎨 Claude 风格设计的核心是"少即是多"',
+  '◇ Liquid Glass 的层次来自光、材质与空间',
   '💡 试试在终端输入 neofetch 查看系统信息',
   '🖥️ Bos 支持 21 个内置应用',
   '⌨️ 按 Ctrl+Shift+T 快速打开终端',
@@ -225,9 +269,9 @@ function renderDesktopWidgets() {
   var city = localStorage.getItem('bos-weather-city') || '上海市';
   var cityLabel = city.replace(/市$/, '');
   var weatherMap = {
-    '北京市': '23° 晴', '上海市': '24° 多云', '广州市': '29° 阵雨', '深圳市': '30° 多云',
-    '杭州市': '25° 多云', '成都市': '22° 小雨', '重庆市': '27° 多云', '武汉市': '28° 晴',
-    '西安市': '26° 晴', '南京市': '26° 多云', '苏州市': '25° 多云', '天津市': '24° 晴'
+    '北京市': '24° 晴朗', '上海市': '22° 多云', '广州市': '28° 炎热', '深圳市': '27° 晴间多云',
+    '杭州市': '21° 阴天', '成都市': '19° 小雨', '重庆市': '25° 多云', '武汉市': '23° 多云',
+    '西安市': '18° 晴朗', '南京市': '20° 阴转晴', '苏州市': '23° 多云', '天津市': '22° 晴'
   };
   var locationEl = document.getElementById('widget-location');
   var weatherEl = document.getElementById('widget-weather');
@@ -238,8 +282,7 @@ function renderDesktopWidgets() {
   if (!tasksEl) return;
   var todos = [];
   try {
-    var savedTodos = JSON.parse(localStorage.getItem('bos-todos') || '[]');
-    todos = Array.isArray(savedTodos) ? savedTodos.slice(0, 3) : [];
+    todos = BosDesktopUtils.parseStoredArray(localStorage.getItem('bos-todos'), [], BosDesktopUtils.isTodoRecord).slice(0, 3);
   } catch (e) {}
   if (!todos.length) {
     tasksEl.innerHTML = '<div class="widget-empty">还没有任务，给今天一个清晰的开始。</div>';
@@ -260,16 +303,16 @@ function initDesktop() {
   
   // 默认图标
   const defaultIcons = [
-    { id: 'my-computer', name: t('myComputer'), icon: '💻' },
-    { id: 'browser', name: t('browser'), icon: '🌐' },
-    { id: 'settings', name: t('settings'), icon: '⚙️' }
+    { id: 'my-computer', name: t('myComputer') },
+    { id: 'browser', name: t('browser') },
+    { id: 'settings', name: t('settings') }
   ];
   
   // 合并默认图标和快捷方式
   const allIcons = [...defaultIcons];
   Bos.desktopShortcuts.forEach(appId => {
     if (Bos.apps[appId] && !allIcons.find(i => i.id === appId)) {
-      allIcons.push({ id: appId, name: Bos.apps[appId].name, icon: Bos.apps[appId].icon });
+      allIcons.push({ id: appId, name: Bos.apps[appId].name });
     }
   });
   
@@ -277,11 +320,14 @@ function initDesktop() {
     const el = document.createElement('div');
     el.className = 'desktop-icon';
     el.setAttribute('data-app', item.id);
-    el.innerHTML = `<div class="icon">${item.icon}</div><div class="label">${item.name}</div>`;
+    el.innerHTML = `<div class="icon app-tone-${item.id}">${getAppIconMarkup(item.id)}</div><div class="label">${item.name}</div>`;
     el.setAttribute('role', 'button');
     el.setAttribute('tabindex', '0');
     el.setAttribute('aria-label', '打开' + item.name);
     el.addEventListener('dblclick', () => openApp(item.id));
+    el.addEventListener('click', function() {
+      if (BosDesktopUtils.shouldOpenDesktopIconOnClick(window.innerWidth)) openApp(item.id);
+    });
     el.addEventListener('keydown', function(e) {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openApp(item.id); }
     });
@@ -320,7 +366,16 @@ function updateTaskbar() {
   const container = document.getElementById('taskbar-apps');
   if (!container) return;
   container.innerHTML = '';
+  var pinnedIds = ['my-computer', 'browser', 'sticky', 'todo'];
+  document.querySelectorAll('.dock-pinned [data-open-app]').forEach(function(button) {
+    var appId = button.dataset.openApp;
+    var running = Bos.openApps.has(appId);
+    button.classList.toggle('running', running);
+    button.classList.toggle('active', running && Bos.activeWindowId === appId);
+    button.setAttribute('aria-label', Bos.apps[appId].name + (running ? '，正在运行' : ''));
+  });
   Bos.openApps.forEach(appId => {
+    if (pinnedIds.includes(appId)) return;
     const app = Bos.apps[appId];
     if (!app) return;
     const el = document.createElement('button');
@@ -329,7 +384,7 @@ function updateTaskbar() {
     el.setAttribute('data-app', appId);
     el.setAttribute('aria-label', app.name + (Bos.activeWindowId === appId ? '，当前窗口' : '，正在运行'));
     el.title = app.name;
-    el.innerHTML = `<span class="dock-icon">${app.icon}</span>`;
+    el.innerHTML = `<span class="dock-icon app-tone-${appId}">${getAppIconMarkup(appId)}</span>`;
     el.addEventListener('click', () => {
       const win = Bos.windows[appId];
       if (win && win.style.display !== 'none' && Bos.activeWindowId === appId) {
@@ -343,6 +398,8 @@ function updateTaskbar() {
 
   var activeName = document.getElementById('active-app-name');
   if (activeName) activeName.textContent = Bos.activeWindowId && Bos.apps[Bos.activeWindowId] ? Bos.apps[Bos.activeWindowId].name : '桌面';
+  var visibleWindows = Object.values(Bos.windows).map(function(win) { return { display: win.style.display || 'flex' }; });
+  document.body.classList.toggle('has-visible-window', BosDesktopUtils.hasVisibleWindows(visibleWindows));
 }
 
 function initStartMenu() {
@@ -374,7 +431,7 @@ function initStartMenu() {
       button.type = 'button';
       button.className = 'recent-app';
       button.setAttribute('aria-label', '打开' + app.name);
-      button.innerHTML = '<span class="app-plate">' + app.icon + '</span><span class="recent-app-name">' + app.name + '</span>';
+      button.innerHTML = '<span class="app-plate app-tone-' + id + '">' + getAppIconMarkup(id) + '</span><span class="recent-app-name">' + app.name + '</span>';
       button.addEventListener('click', function() { openAndClose(id); });
       recentApps.appendChild(button);
     });
@@ -394,7 +451,7 @@ function initStartMenu() {
       const item = document.createElement('div');
       item.className = 'app-item';
       const hasShortcut = Bos.desktopShortcuts.includes(id);
-      item.innerHTML = `<button class="app-open-btn" type="button" aria-label="打开${app.name}"><span class="app-icon">${app.icon}</span><span class="app-name">${app.name}</span></button>` +
+      item.innerHTML = `<button class="app-open-btn" type="button" aria-label="打开${app.name}"><span class="app-icon app-tone-${id}">${getAppIconMarkup(id)}</span><span class="app-name">${app.name}</span></button>` +
         `<button class="app-shortcut-btn" data-app="${id}" title="${hasShortcut ? '从桌面移除' : '发送到桌面'}">${hasShortcut ? '✓' : '+'}</button>`;
       
       item.querySelector('.app-shortcut-btn').addEventListener('click', (e) => {
@@ -432,6 +489,25 @@ function initStartMenu() {
   if (closeBtn) closeBtn.addEventListener('click', function() { startMenu.classList.remove('visible'); });
 
   searchInput.addEventListener('input', () => renderApps(searchInput.value));
+  searchInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      var first = BosDesktopUtils.rankApps(Bos.apps, searchInput.value, ShellState.recentApps)[0];
+      if (first) { e.preventDefault(); openAndClose(first.id); }
+    } else if (e.key === 'ArrowDown') {
+      var firstButton = appList.querySelector('.app-open-btn');
+      if (firstButton) { e.preventDefault(); firstButton.focus(); }
+    }
+  });
+  appList.addEventListener('keydown', function(e) {
+    if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    var buttons = Array.from(appList.querySelectorAll('.app-open-btn'));
+    var index = buttons.indexOf(document.activeElement);
+    if (index < 0) return;
+    var columns = window.innerWidth <= 767 ? 2 : 4;
+    var delta = e.key === 'ArrowDown' ? columns : e.key === 'ArrowUp' ? -columns : e.key === 'ArrowRight' ? 1 : -1;
+    var next = Math.min(buttons.length - 1, Math.max(0, index + delta));
+    if (next !== index) { e.preventDefault(); buttons[next].focus(); }
+  });
   document.addEventListener('click', (e) => {
     if (!startMenu.contains(e.target) && !startBtn.contains(e.target)) {
       startMenu.classList.remove('visible');
@@ -446,8 +522,8 @@ function initNotificationCenter() {
   const trayWifi = document.getElementById('tray-wifi');
   const trayVolume = document.getElementById('tray-volume');
   const nc = document.getElementById('notification-center');
-  const volumeSlider = document.getElementById('volume-slider');
-  const volumeOutput = document.getElementById('volume-output');
+  const volumeSlider = document.getElementById('control-center-volume');
+  const volumeOutput = document.getElementById('control-center-volume-output');
   const networkControl = nc?.querySelector('[data-control="network"]');
   const focusControl = nc?.querySelector('[data-control="focus"]');
   if (!trayTime || !nc) return;
@@ -463,12 +539,23 @@ function initNotificationCenter() {
       document.body.classList.toggle('focus-mode', focusEnabled);
       focusControl.classList.toggle('active', focusEnabled);
       focusControl.querySelector('small').textContent = focusEnabled ? '已开启' : '未开启';
+      playFeedbackTone();
     });
   }
 
   if (networkControl) {
+    var initialConnected = Bos.settings.networkConnected !== false;
+    networkControl.classList.toggle('active', initialConnected);
+    networkControl.querySelector('small').textContent = initialConnected ? '已连接' : '已断开';
+    var initialStatus = document.querySelector('.menu-status');
+    if (initialStatus) {
+      initialStatus.lastChild.textContent = initialConnected ? '在线' : '离线';
+      initialStatus.classList.toggle('offline', !initialConnected);
+    }
     networkControl.addEventListener('click', function() {
       var connected = !networkControl.classList.contains('active');
+      Bos.settings.networkConnected = connected;
+      saveSettings();
       networkControl.classList.toggle('active', connected);
       networkControl.querySelector('small').textContent = connected ? '已连接' : '已断开';
       var status = document.querySelector('.menu-status');
@@ -476,6 +563,7 @@ function initNotificationCenter() {
         status.lastChild.textContent = connected ? '在线' : '离线';
         status.classList.toggle('offline', !connected);
       }
+      playFeedbackTone();
     });
   }
 
@@ -485,6 +573,7 @@ function initNotificationCenter() {
       Bos.settings.volume = parseInt(volumeSlider.value);
       if (volumeOutput) volumeOutput.textContent = Bos.settings.volume + '%';
       saveSettings();
+      updateVolumeControls();
       notifyBosDataChange({ type: 'settings', key: 'volume' });
     });
     if (volumeOutput) volumeOutput.textContent = Bos.settings.volume + '%';
@@ -580,7 +669,7 @@ function renderSpotlightResults(query) {
     button.type = 'button';
     button.className = 'spotlight-result' + (index === ShellState.spotlightIndex ? ' selected' : '');
     button.setAttribute('data-app', result.id);
-    button.innerHTML = '<span class="app-plate">' + app.icon + '</span>' +
+    button.innerHTML = '<span class="app-plate app-tone-' + result.id + '">' + getAppIconMarkup(result.id) + '</span>' +
       '<span class="spotlight-result-copy"><strong>' + app.name + '</strong><span>' + (app.keywords || []).slice(0, 3).join(' · ') + '</span></span>' +
       '<span class="spotlight-result-key">↵</span>';
     button.addEventListener('mouseenter', function() {
@@ -638,9 +727,12 @@ function initSpotlight() {
       renderSpotlightResults(input.value.replace(/^(?:open|launch|打开|启动)\s*/i, ''));
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      var command = BosDesktopUtils.resolveCommand(input.value, Bos.apps);
-      var selected = ShellState.spotlightResults[ShellState.spotlightIndex];
-      var appId = command.type === 'app' ? command.appId : selected?.id;
+      var appId = BosDesktopUtils.resolveAppSelection(
+        ShellState.spotlightResults,
+        ShellState.spotlightIndex,
+        input.value,
+        Bos.apps
+      );
       if (appId) { openApp(appId); closeSpotlight(); }
     } else if (e.key === 'Escape') {
       e.preventDefault();
@@ -655,7 +747,13 @@ function initShellActions() {
   });
   document.getElementById('menu-files')?.addEventListener('click', function() { openApp('my-computer'); });
   document.getElementById('menu-view')?.addEventListener('click', function() { openApp('settings'); });
-  document.addEventListener('bos:datachange', renderDesktopWidgets);
+  document.addEventListener('bos:datachange', function(e) {
+    renderDesktopWidgets();
+    if (e.detail && e.detail.type === 'settings') {
+      applyMotionSettings();
+      updateVolumeControls();
+    }
+  });
 }
 
 function initKeyboardShortcuts() {
@@ -682,6 +780,7 @@ function initUI() {
   loadSettings();
   loadRecentApps();
   applyTheme();
+  applyMotionSettings();
   applyFontSize();
   // 应用已保存的强调色
   if (Bos.settings.accentColor) {
@@ -718,7 +817,7 @@ function applyLanguage() {
     
     // 更新开始菜单
     var startSearch = document.getElementById('start-search');
-    if (startSearch) startSearch.placeholder = Bos.settings.lang === 'en-US' ? 'Search apps, files, and actions' : '搜索应用、文件和操作';
+    if (startSearch) startSearch.placeholder = t('searchPlaceholder');
     
     // 更新通知中心
     var ncHeader = document.querySelector('.nc-header');

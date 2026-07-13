@@ -31,7 +31,7 @@
 
   --text-primary: #10233d;
   --text-secondary: #415b79;
-  --text-tertiary: #7086a1;
+  --text-tertiary: #5f7692;
   --text-inverse: #ffffff;
   --chrome-text: rgba(255, 255, 255, 0.94);
 
@@ -96,7 +96,7 @@
   --glass-dark-edge: rgba(0, 0, 0, 0.26);
   --text-primary: #f5f8ff;
   --text-secondary: #b7c5d9;
-  --text-tertiary: #7f92ae;
+  --text-tertiary: #91a3bd;
   --chrome-text: rgba(255, 255, 255, 0.94);
   --border: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.16);
@@ -105,6 +105,31 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+.app-symbol,
+.system-symbol {
+  width: 58%;
+  height: 58%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.no-transitions {
+  --transition-fast: 0ms;
+  --transition-base: 0ms;
+  --transition-slow: 0ms;
+  --transition-spring: 0ms;
+}
+
+.no-window-animations .window.opening,
+.no-window-animations .window.closing,
+.no-window-animations .window.minimizing {
+  opacity: 1;
+  transform: none;
+}
 
 html {
   width: 100%;

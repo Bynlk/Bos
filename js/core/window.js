@@ -18,13 +18,17 @@ function createWindow(appId) {
 
   const offsetX = (Math.random() - 0.5) * 60;
   const offsetY = (Math.random() - 0.5) * 60;
-  const left = Math.max(0, window.innerWidth / 2 - app.width / 2 + offsetX);
-  const top = Math.max(0, (window.innerHeight - 48) / 2 - app.height / 2 + offsetY);
+  const initialRect = BosDesktopUtils.clampWindowRect({
+    left: container.clientWidth / 2 - app.width / 2 + offsetX,
+    top: container.clientHeight / 2 - app.height / 2 + offsetY,
+    width: app.width,
+    height: app.height
+  }, { width: container.clientWidth, height: container.clientHeight });
 
   win.style.width = app.width + 'px';
   win.style.height = app.height + 'px';
-  win.style.left = left + 'px';
-  win.style.top = top + 'px';
+  win.style.left = initialRect.left + 'px';
+  win.style.top = initialRect.top + 'px';
   win.style.zIndex = ++Bos.windowZIndex;
 
   win.innerHTML = `
@@ -58,11 +62,16 @@ function createWindow(appId) {
   initWindowDrag(win);
   initWindowResize(win);
 
-  if (typeof renderAppContent === 'function') renderAppContent(appId);
-
   Bos.windows[appId] = win;
   Bos.openApps.add(appId);
   Bos.activeWindowId = appId;
+  try {
+    if (typeof renderAppContent === 'function') renderAppContent(appId);
+  } catch (error) {
+    const content = win.querySelector('.window-content');
+    if (content) content.innerHTML = '<div class="app-error-state"><strong>应用暂时无法打开</strong><span>本地数据已安全回退，请重试。</span></div>';
+    console.error('Failed to render app:', appId, error);
+  }
   updateTaskbar();
   return win;
 }
@@ -93,7 +102,7 @@ function closeWindow(appId) {
     Bos.openApps.delete(appId);
     if (Bos.activeWindowId === appId) {
       Bos.activeWindowId = null;
-      const windowIds = Object.keys(Bos.windows);
+      const windowIds = Object.keys(Bos.windows).filter(id => Bos.windows[id].style.display !== 'none');
       if (windowIds.length > 0) focusWindow(windowIds[windowIds.length - 1]);
     }
     updateTaskbar();
@@ -120,8 +129,15 @@ function maximizeWindow(appId) {
   const win = Bos.windows[appId];
   if (!win) return;
   if (win.dataset.maximized === 'true') {
-    win.style.left = win.dataset.prevLeft;
-    win.style.top = win.dataset.prevTop;
+    const container = document.getElementById('windows-container');
+    const restored = BosDesktopUtils.clampWindowRect({
+      left: parseFloat(win.dataset.prevLeft),
+      top: parseFloat(win.dataset.prevTop),
+      width: parseFloat(win.dataset.prevWidth),
+      height: parseFloat(win.dataset.prevHeight)
+    }, { width: container.clientWidth, height: container.clientHeight });
+    win.style.left = restored.left + 'px';
+    win.style.top = restored.top + 'px';
     win.style.width = win.dataset.prevWidth;
     win.style.height = win.dataset.prevHeight;
     win.style.borderRadius = 'var(--radius-lg)';
@@ -177,8 +193,15 @@ function initWindowDrag(win) {
 
   function onDrag(e) {
     if (!isDragging) return;
-    win.style.left = (startLeft + e.clientX - startX) + 'px';
-    win.style.top = (startTop + e.clientY - startY) + 'px';
+    const container = document.getElementById('windows-container');
+    const rect = BosDesktopUtils.clampWindowRect({
+      left: startLeft + e.clientX - startX,
+      top: startTop + e.clientY - startY,
+      width: win.offsetWidth,
+      height: win.offsetHeight
+    }, { width: container.clientWidth, height: container.clientHeight });
+    win.style.left = rect.left + 'px';
+    win.style.top = rect.top + 'px';
   }
 
   function stopDrag() {
@@ -209,8 +232,13 @@ function initWindowResize(win) {
 
   function onResize(e) {
     if (!isResizing) return;
-    win.style.width = Math.max(320, startW + (e.clientX - startX)) + 'px';
-    win.style.height = Math.max(240, startH + (e.clientY - startY)) + 'px';
+    const container = document.getElementById('windows-container');
+    const left = parseFloat(win.style.left) || 0;
+    const top = parseFloat(win.style.top) || 0;
+    const maxWidth = Math.max(320, container.clientWidth - Math.max(0, left));
+    const maxHeight = Math.max(240, container.clientHeight - top);
+    win.style.width = Math.min(maxWidth, Math.max(320, startW + (e.clientX - startX))) + 'px';
+    win.style.height = Math.min(maxHeight, Math.max(240, startH + (e.clientY - startY))) + 'px';
   }
 
   function stopResize() {
@@ -219,3 +247,19 @@ function initWindowResize(win) {
     document.removeEventListener('mouseup', stopResize);
   }
 }
+
+window.addEventListener('resize', function() {
+  const container = document.getElementById('windows-container');
+  if (!container) return;
+  Object.values(Bos.windows).forEach(function(win) {
+    if (win.dataset.maximized === 'true' || window.innerWidth <= 767) return;
+    const rect = BosDesktopUtils.clampWindowRect({
+      left: parseFloat(win.style.left),
+      top: parseFloat(win.style.top),
+      width: win.offsetWidth,
+      height: win.offsetHeight
+    }, { width: container.clientWidth, height: container.clientHeight });
+    win.style.left = rect.left + 'px';
+    win.style.top = rect.top + 'px';
+  });
+});

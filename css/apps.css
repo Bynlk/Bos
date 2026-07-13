@@ -17,13 +17,18 @@
 .browser-app .browser-start .search-box input:focus { box-shadow: var(--shadow-md); border-color: var(--accent); }
 .browser-app .browser-iframe { flex: 1; border: none; width: 100%; height: 100%; }
 .browser-app .browser-error { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--text-tertiary); font-size: var(--font-size-sm); }
+.browser-external-link { min-height: 44px; display: inline-flex; align-items: center; margin-top: 6px; padding: 0 18px; border-radius: 14px; color: #fff; background: var(--accent); text-decoration: none; font-weight: 650; }
+.app-error-state { height: 100%; display: grid; place-content: center; gap: 8px; padding: 24px; text-align: center; color: var(--text-secondary); }
+.app-error-state strong { color: var(--text-primary); font-size: 18px; }
 
 /* 设置 */
-.settings-app { display: flex; height: 100%; background: var(--bg-primary); }
+.settings-app { display: flex; height: 100%; background: rgba(244,248,255,.34); }
 .settings-app .settings-nav { width: 200px; background: var(--bg-secondary); border-right: 1px solid var(--border); padding: 16px 8px; overflow-y: auto; flex-shrink: 0; }
-.settings-app .settings-nav .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius-md); cursor: pointer; font-size: var(--font-size-sm); color: var(--text-secondary); transition: background var(--transition-fast), color var(--transition-fast); margin-bottom: 2px; }
+.settings-app .settings-nav .nav-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 0; border-radius: var(--radius-md); background: transparent; cursor: pointer; font-family: var(--font-family); font-size: var(--font-size-sm); color: var(--text-secondary); text-align: left; transition: background var(--transition-fast), color var(--transition-fast); margin-bottom: 2px; }
 .settings-app .settings-nav .nav-item:hover { background: var(--bg-hover); }
 .settings-app .settings-nav .nav-item.active { background: var(--accent-light); color: var(--accent); }
+.settings-nav-symbol { display: grid; place-items: center; flex: 0 0 auto; width: 22px; height: 22px; border-radius: 7px; background: rgba(255,255,255,.22); }
+.settings-nav-symbol .app-symbol, .settings-nav-symbol .system-symbol { width: 15px; height: 15px; }
 .settings-app .settings-content { flex: 1; padding: 28px; overflow-y: auto; }
 .settings-app .settings-content h2 { font-size: var(--font-size-xl); font-weight: 600; margin-bottom: 24px; color: var(--text-primary); }
 .settings-app .settings-section { margin-bottom: 28px; }
@@ -34,7 +39,7 @@
 .settings-app .setting-row label { font-size: var(--font-size-base); color: var(--text-primary); }
 .settings-app .setting-row .control { display: flex; align-items: center; gap: 10px; }
 .theme-toggle { display: flex; background: var(--bg-input); border-radius: var(--radius-full); padding: 3px; }
-.theme-toggle button { padding: 8px 18px; border: none; border-radius: var(--radius-full); background: transparent; color: var(--text-secondary); font-size: var(--font-size-sm); font-family: var(--font-family); cursor: pointer; transition: background var(--transition-fast), color var(--transition-fast); }
+.theme-toggle button { min-height: 44px; padding: 8px 18px; border: none; border-radius: var(--radius-full); background: transparent; color: var(--text-secondary); font-size: var(--font-size-sm); font-family: var(--font-family); cursor: pointer; transition: background var(--transition-fast), color var(--transition-fast); }
 .theme-toggle button.active { background: var(--bg-card); color: var(--text-primary); box-shadow: var(--shadow-sm); }
 input[type="range"] { width: 120px; height: 6px; -webkit-appearance: none; appearance: none; background: var(--bg-tertiary); border-radius: var(--radius-full); outline: none; transition: background var(--transition-fast); }
 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); cursor: pointer; box-shadow: var(--shadow-sm); transition: transform var(--transition-fast); }
@@ -47,10 +52,11 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.1); }
 .about-page .about-info { font-size: var(--font-size-base); color: var(--text-secondary); line-height: 1.8; }
 
 /* 设置增强 */
-.accent-colors { display: flex; gap: 8px; }
-.accent-dot { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: border-color var(--transition-fast), transform var(--transition-fast); }
+.accent-colors { display: flex; flex-wrap: wrap; gap: 8px; }
+.accent-dot { position: relative; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: transparent; transition: transform var(--transition-fast); }
+.accent-dot::before { content: ''; position: absolute; inset: 8px; border-radius: 50%; background: var(--dot-color); border: 3px solid transparent; transition: border-color var(--transition-fast), transform var(--transition-fast); }
 .accent-dot:hover { transform: scale(1.1); }
-.accent-dot.active { border-color: var(--text-primary); }
+.accent-dot.active::before { border-color: var(--text-primary); }
 .toggle-switch { position: relative; }
 .toggle-switch input { display: none; }
 .toggle-label { display: block; width: 44px; height: 24px; background: var(--bg-tertiary); border-radius: var(--radius-full); cursor: pointer; position: relative; transition: background var(--transition-fast); }
@@ -193,6 +199,8 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.1); }
 
 /* 截图 */
 .screenshot-app { padding: 24px; text-align: center; background: var(--bg-primary); height: 100%; }
+.app-feature-symbol { display: grid; place-items: center; width: 58px; height: 58px; margin: 0 auto 16px; border-radius: 18px; color: #fff; box-shadow: var(--shadow-md); }
+.app-heading-symbol { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: 8px; border-radius: 9px; color: #fff; vertical-align: middle; }
 .screenshot-info { margin-bottom: 24px; }
 .screenshot-btn { padding: 12px 24px; border: none; border-radius: var(--radius-md); background: var(--accent); color: var(--text-inverse); font-size: var(--font-size-base); font-family: var(--font-family); cursor: pointer; transition: background var(--transition-fast), transform var(--transition-fast); }
 .screenshot-btn:hover { background: var(--accent-hover); transform: scale(1.02); }
@@ -432,7 +440,7 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.1); }
 
 .settings-app .settings-nav .nav-item,
 .file-manager .fm-sidebar .sidebar-item {
-  min-height: 40px;
+  min-height: 44px;
   margin-bottom: 3px;
   padding: 9px 11px;
   border-radius: 13px;
@@ -449,7 +457,7 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.1); }
 .settings-app .settings-content { padding: 26px 30px; }
 .settings-app .settings-content h2 { margin-bottom: 25px; font-family: var(--font-display); font-size: 28px; font-weight: 720; letter-spacing: -.045em; }
 .settings-app .settings-section { margin-bottom: 24px; }
-.settings-app .settings-section h3 { margin: 0 3px 9px; font-size: 10px; font-weight: 740; letter-spacing: .1em; }
+.settings-app .settings-section h3 { margin: 0 3px 9px; font-size: 11px; font-weight: 740; letter-spacing: .08em; }
 .settings-app .settings-card,
 .monitor-card,
 .clock-stopwatch-display,
@@ -466,7 +474,7 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.1); }
 .settings-app .setting-row { min-height: 54px; padding: 12px 15px; }
 .settings-app .setting-row label { font-size: 13px; }
 .theme-toggle { background: rgba(56,81,115,.12); }
-.theme-toggle button { min-height: 34px; padding: 7px 15px; font-size: 11px; }
+.theme-toggle button { min-height: 44px; padding: 9px 16px; font-size: 12px; }
 .theme-toggle button.active { background: rgba(255,255,255,.58); box-shadow: inset 0 1px rgba(255,255,255,.72), 0 6px 14px rgba(11,34,68,.1); }
 .toggle-label { background: rgba(73,95,126,.2); box-shadow: inset 0 1px 2px rgba(12,34,63,.12); }
 .toggle-label::after { box-shadow: 0 3px 8px rgba(10,30,60,.2); }

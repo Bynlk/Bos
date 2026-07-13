@@ -132,4 +132,4 @@ The accepted primary reference is `docs/superpowers/specs/assets/bos-liquid-glas
 | Responsive behavior | Compact continuation required | At 390x844 the launcher becomes a bottom sheet and windows become full-screen with no page overflow | Matched |
 | Icon treatment | Simple colored plates with concise glyphs | Dock uses code-native glyph plates; application inventory preserves the original recognizable emoji set in unified plates | Intentional continuity choice |
 
-Above-the-fold copy matches the concept for `BOS`, `桌面`, `文件`, `应用`, `搜索应用、文件和操作`, `继续使用`, and `所有应用`. The only added launcher copy is the live `21 个` result count; the close glyph is an interaction control rather than decorative copy.
+Above-the-fold copy matches the concept for `BOS`, `桌面`, `文件`, `应用`, `继续使用`, and `所有应用`. The launcher uses the truthful placeholder `搜索应用`; Spotlight owns broader command-style search. The only added launcher copy is the live `21 个` result count; the close glyph is an interaction control rather than decorative copy.

@@ -19,9 +19,10 @@ function renderBrowser(container) {
     '</div>' +
     '<iframe class="browser-iframe hidden" id="browser-iframe" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe>' +
     '<div class="browser-error hidden" id="browser-error">' +
-      '<div style="font-size:36px;margin-bottom:8px">⚠️</div>' +
-      '<div>无法加载此页面</div>' +
-      '<div style="font-size:var(--font-size-xs);color:var(--text-tertiary);margin-top:4px">该网站可能不允许在框架中显示</div>' +
+      '<div class="app-feature-symbol app-tone-browser">' + getAppIconMarkup('browser') + '</div>' +
+      '<div>外部网页将在新标签页打开</div>' +
+      '<div style="font-size:var(--font-size-xs);color:var(--text-tertiary);margin-top:4px">这样可以避免网站的内嵌限制</div>' +
+      '<a class="browser-external-link" id="browser-external-link" target="_blank" rel="noopener noreferrer">打开网页</a>' +
     '</div>' +
   '</div>';
 
@@ -30,6 +31,7 @@ function renderBrowser(container) {
   var startPage = document.getElementById('browser-start');
   var iframe = document.getElementById('browser-iframe');
   var errorPage = document.getElementById('browser-error');
+  var externalLink = document.getElementById('browser-external-link');
 
   var browserHistory = [];
   var historyIndex = -1;
@@ -46,9 +48,16 @@ function renderBrowser(container) {
 
     urlBar.value = url;
     startPage.classList.add('hidden');
-    errorPage.classList.add('hidden');
-    iframe.classList.remove('hidden');
-    iframe.src = url;
+    if (new URL(url, window.location.href).origin !== window.location.origin) {
+      iframe.classList.add('hidden');
+      iframe.removeAttribute('src');
+      errorPage.classList.remove('hidden');
+      externalLink.href = url;
+    } else {
+      errorPage.classList.add('hidden');
+      iframe.classList.remove('hidden');
+      iframe.src = url;
+    }
 
     if (addToHistory) {
       browserHistory = browserHistory.slice(0, historyIndex + 1);

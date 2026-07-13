@@ -3,7 +3,7 @@
 > 本文档是 Bos 系统的完整技术说明，供 AI 记忆使用。
 
 ## 项目概述
-Bos 是由 Bynlk 开发的桌面操作系统模拟，采用 Claude 风格设计语言，纯前端实现（HTML/CSS/JavaScript）。
+Bos 是由 Bynlk 开发的纯前端 Liquid Glass 桌面工作区（HTML/CSS/JavaScript）。
 
 ## 项目结构
 ```
@@ -28,7 +28,7 @@ Bos/
 ```
 
 ## 设计风格
-- **Claude 风格**：纯色背景，无渐变，暖灰色系
+- **Liquid Glass**：多层透明材质、内高光、边缘描边与背景折射感
 - **亮色模式壁纸**：#e8e4df（暖灰）
 - **暗色模式壁纸**：#2d2d2d
 - **默认强调色**：#d4a574（Claude橙）
@@ -65,7 +65,7 @@ Bos/
 9. **日历** (calendar) - 月视图日历
 10. **记事本** (notepad) - 文本编辑器，支持保存
 11. **系统监视** (monitor) - 显示运行时间、CPU、内存使用
-12. **截图** (screenshot) - 模拟截图工具
+12. **截图** (screenshot) - 浏览器原生屏幕捕获
 13. **待办事项** (todo) - 任务管理，持久化存储
 14. **颜色选择** (colorpicker) - HEX/RGB颜色选择器
 15. **Base64** (base64) - Base64编解码
@@ -191,7 +191,7 @@ Bos/
 - 8 秒后自动关闭通知中心
 - 彩蛋消息示例：
   - "🌟 你知道吗？Bos 的名字来源于 Bynlk 的 OS"
-  - "🎨 Claude 风格设计的核心是'少即是多'"
+  - "◇ Liquid Glass 的层次来自光、材质与空间"
   - "💡 试试在终端输入 neofetch 查看系统信息"
   - "⌨️ 按 Ctrl+Shift+T 快速打开终端"
 
@@ -203,7 +203,7 @@ Bos/
 
 ## 开发者信息
 - 开发者：Bynlk
-- 版本：1.0.0
+- 版本：2.0.0
 - 技术栈：HTML / CSS / JavaScript
-- 设计风格：Claude 风格
+- 设计风格：Liquid Glass
 - 浏览器兼容：Chrome, Edge, Firefox, Safari

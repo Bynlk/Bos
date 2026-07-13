@@ -24,10 +24,9 @@ function renderFileManager(container) {
   }
   
   function loadFileSystem() {
-    try {
-      var saved = localStorage.getItem('bos-filesystem');
-      if (saved) Bos.fileSystem = JSON.parse(saved);
-    } catch (e) { console.warn('Failed to load filesystem:', e); }
+    var fallback = Bos.fileSystem;
+    var parsed = BosDesktopUtils.parseStoredObject(localStorage.getItem('bos-filesystem'), fallback);
+    Bos.fileSystem = parsed.root && typeof parsed.root === 'object' && !Array.isArray(parsed.root) ? parsed : fallback;
   }
   
   // 加载保存的文件系统
@@ -168,8 +167,12 @@ function renderSticky(container) {
         '<textarea placeholder="输入内容..." data-index="' + i + '">' + escapeHtml(note) + '</textarea></div>';
     }).join('');
     container.innerHTML = '<div class="sticky-app">' +
-      '<div class="sticky-header"><span class="title">📝 便签</span><button id="add-note">+ 新建</button></div>' +
+      '<div class="sticky-header"><span class="title">便签</span><div class="sticky-actions"><button id="save-notes">保存</button><button id="add-note">+ 新建</button></div></div>' +
       '<div class="sticky-list">' + notesHtml + '</div></div>';
+    container.querySelector('#save-notes').addEventListener('click', function() {
+      saveStickyNotes();
+      if (typeof notifyBosDataChange === 'function') notifyBosDataChange({ type: 'notes' });
+    });
     container.querySelector('#add-note').addEventListener('click', function() {
       Bos.stickyNotes.push(''); saveStickyNotes(); render();
       var textareas = container.querySelectorAll('.sticky-note textarea');
@@ -186,7 +189,7 @@ function renderSticky(container) {
     container.querySelectorAll('.sticky-note textarea').forEach(function(textarea) {
       textarea.addEventListener('input', function() {
         Bos.stickyNotes[parseInt(textarea.dataset.index)] = textarea.value;
-        saveStickyNotes();
+        if (Bos.settings.autoSave !== false) saveStickyNotes();
       });
     });
   }
@@ -232,7 +235,7 @@ function renderTerminal(container) {
       case 'whoami': addLine(Bos.settings.accountName); break;
       case 'ls': addLine('文档  下载  图片  音乐  README.md'); break;
       case 'pwd': addLine('/home/' + Bos.settings.accountName); break;
-      case 'uname': addLine('Bos 1.0.0 Browser JavaScript'); break;
+      case 'uname': addLine('Bos 2.0.0 Liquid Desktop'); break;
       case 'calc': openApp('calculator'); addLine('已打开计算器'); break;
       case 'open': if (args && Bos.apps[args]) { openApp(args); addLine('已打开: ' + Bos.apps[args].name); } else addLine('未知应用', 'error'); break;
       case 'mkdir':
@@ -274,7 +277,7 @@ function renderTerminal(container) {
 // 天气 - 支持自选地区
 function renderWeather(container) {
   var cities = ['北京市', '上海市', '广州市', '深圳市', '杭州市', '成都市', '武汉市', '南京市', '西安市', '重庆市', '天津市', '苏州市'];
-  var selectedCity = localStorage.getItem('bos-weather-city') || '北京市';
+  var selectedCity = localStorage.getItem('bos-weather-city') || '上海市';
   var weatherDatabase = {
     '北京市': { temp: '24°C', desc: '晴朗', humidity: '45%', wind: '东北风 3级', icon: '☀️' },
     '上海市': { temp: '22°C', desc: '多云', humidity: '65%', wind: '东风 2级', icon: '⛅' },
@@ -402,11 +405,22 @@ function renderNotepad(container) {
   var status = document.getElementById('notepad-status');
   document.getElementById('notepad-save').addEventListener('click', function() {
     localStorage.setItem('bos-notepad', textarea.value);
-    status.textContent = '已保存 ✓';
+    var filePath = textarea.getAttribute('data-file-path');
+    if (filePath && BosDesktopUtils.setNestedFileContent(Bos.fileSystem, filePath.split('/'), textarea.value)) {
+      localStorage.setItem('bos-filesystem', JSON.stringify(Bos.fileSystem));
+      status.textContent = '已保存到 ' + filePath.split('/').pop();
+    } else {
+      status.textContent = '已保存 ✓';
+    }
     setTimeout(function() { status.textContent = '就绪'; }, 2000);
   });
   document.getElementById('notepad-clear').addEventListener('click', function() {
-    textarea.value = ''; localStorage.removeItem('bos-notepad'); status.textContent = '已清空';
+    textarea.value = '';
+    var filePath = textarea.getAttribute('data-file-path');
+    if (filePath && BosDesktopUtils.setNestedFileContent(Bos.fileSystem, filePath.split('/'), '')) {
+      localStorage.setItem('bos-filesystem', JSON.stringify(Bos.fileSystem));
+    }
+    localStorage.removeItem('bos-notepad'); status.textContent = '已清空';
   });
   textarea.addEventListener('input', function() { status.textContent = '未保存'; });
 }
@@ -431,30 +445,36 @@ function renderMonitor(container) {
 
 // 截图
 function renderScreenshot(container) {
-  container.innerHTML = '<div class="screenshot-app"><div class="screenshot-info"><div style="font-size:48px;margin-bottom:16px">📷</div><h2>截图工具</h2><p style="color:var(--text-secondary);margin-top:8px">使用快捷键 Ctrl+Shift+S 截图</p></div><button class="screenshot-btn" id="screenshot-capture">📸 立即截图</button><div class="screenshot-preview hidden" id="screenshot-preview"><img id="screenshot-img" style="max-width:100%;border-radius:var(--radius-md)"></div></div>';
-  document.getElementById('screenshot-capture').addEventListener('click', function() {
-    var canvas = document.createElement('canvas');
-    canvas.width = 400; canvas.height = 250;
-    var ctx = canvas.getContext('2d');
-    ctx.fillStyle = Bos.settings.theme === 'dark' ? '#1a1a1a' : '#e8e4df';
-    ctx.fillRect(0, 0, 400, 250);
-    ctx.fillStyle = Bos.settings.theme === 'dark' ? '#252525' : '#ffffff';
-    ctx.fillRect(50, 50, 300, 150);
-    ctx.fillStyle = Bos.settings.theme === 'dark' ? '#a0a0a0' : '#666666';
-    ctx.font = '14px sans-serif';
-    ctx.fillText('Bos 截图 - ' + new Date().toLocaleString('zh-CN'), 70, 130);
-    document.getElementById('screenshot-img').src = canvas.toDataURL();
-    document.getElementById('screenshot-preview').classList.remove('hidden');
+  container.innerHTML = '<div class="screenshot-app"><div class="screenshot-info"><div class="app-feature-symbol app-tone-screenshot">' + getAppIconMarkup('screenshot') + '</div><h2>截图工具</h2><p id="screenshot-status" style="color:var(--text-secondary);margin-top:8px">选择屏幕或窗口后生成本地预览</p></div><button class="screenshot-btn" id="screenshot-capture">选择并截图</button><div class="screenshot-preview hidden" id="screenshot-preview"><img id="screenshot-img" alt="截图预览" style="max-width:100%;border-radius:var(--radius-md)"></div></div>';
+  document.getElementById('screenshot-capture').addEventListener('click', async function() {
+    var status = document.getElementById('screenshot-status');
+    var stream;
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) throw new Error('当前浏览器不支持屏幕捕获');
+      status.textContent = '正在等待你选择捕获内容…';
+      stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+      var video = document.createElement('video');
+      video.srcObject = stream;
+      video.muted = true;
+      await video.play();
+      var canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+      document.getElementById('screenshot-img').src = canvas.toDataURL('image/png');
+      document.getElementById('screenshot-preview').classList.remove('hidden');
+      status.textContent = '截图仅在本地生成，未上传';
+    } catch (error) {
+      status.textContent = error && error.name === 'NotAllowedError' ? '已取消截图' : (error.message || '截图失败');
+    } finally {
+      if (stream) stream.getTracks().forEach(function(track) { track.stop(); });
+    }
   });
 }
 
 // 待办事项
 function renderTodo(container) {
-  var todos = [];
-  try {
-    var savedTodos = JSON.parse(localStorage.getItem('bos-todos') || '[]');
-    todos = Array.isArray(savedTodos) ? savedTodos : [];
-  } catch (e) {}
+  var todos = BosDesktopUtils.parseStoredArray(localStorage.getItem('bos-todos'), [], BosDesktopUtils.isTodoRecord);
   function persistTodos() {
     localStorage.setItem('bos-todos', JSON.stringify(todos));
     if (typeof notifyBosDataChange === 'function') notifyBosDataChange({ type: 'todos' });
@@ -463,7 +483,7 @@ function renderTodo(container) {
     var todosHtml = todos.map(function(todo, i) {
       return '<div class="todo-item' + (todo.done ? ' done' : '') + '"><input type="checkbox" ' + (todo.done ? 'checked' : '') + ' data-index="' + i + '"><span>' + escapeHtml(todo.text) + '</span><button class="todo-delete" data-index="' + i + '">✕</button></div>';
     }).join('');
-    container.innerHTML = '<div class="todo-app"><div class="todo-header">✅ 待办事项</div><div class="todo-input-row"><input type="text" id="todo-input" placeholder="添加新任务..."><button id="todo-add">+</button></div><div class="todo-list">' + (todosHtml || '<div style="color:var(--text-tertiary);padding:20px;text-align:center">暂无任务</div>') + '</div><div class="todo-stats">已完成: ' + todos.filter(function(t) { return t.done; }).length + ' / ' + todos.length + '</div></div>';
+    container.innerHTML = '<div class="todo-app"><div class="todo-header"><span class="app-heading-symbol app-tone-todo">' + getAppIconMarkup('todo') + '</span>待办事项</div><div class="todo-input-row"><input type="text" id="todo-input" placeholder="添加新任务..."><button id="todo-add">+</button></div><div class="todo-list">' + (todosHtml || '<div style="color:var(--text-tertiary);padding:20px;text-align:center">暂无任务</div>') + '</div><div class="todo-stats">已完成: ' + todos.filter(function(t) { return t.done; }).length + ' / ' + todos.length + '</div></div>';
     document.getElementById('todo-add').addEventListener('click', function() {
       var input = document.getElementById('todo-input');
       if (input.value.trim()) { todos.push({ text: input.value.trim(), done: false }); persistTodos(); render(); }
@@ -483,7 +503,7 @@ function renderTodo(container) {
 
 // 颜色选择器
 function renderColorPicker(container) {
-  container.innerHTML = '<div class="color-app"><div class="color-header">🎨 颜色选择器</div><input type="color" id="color-picker" value="#d4a574"><div class="color-info"><div class="color-preview" id="color-preview" style="background:#d4a574"></div><div class="color-values"><div>HEX: <span id="color-hex">#d4a574</span></div><div>RGB: <span id="color-rgb">212, 165, 116</span></div></div></div></div>';
+  container.innerHTML = '<div class="color-app"><div class="color-header">颜色选择器</div><input type="color" id="color-picker" value="#d4a574"><div class="color-info"><div class="color-preview" id="color-preview" style="background:#d4a574"></div><div class="color-values"><div>HEX: <span id="color-hex">#d4a574</span></div><div>RGB: <span id="color-rgb">212, 165, 116</span></div></div></div></div>';
   document.getElementById('color-picker').addEventListener('input', function(e) {
     var hex = e.target.value;
     document.getElementById('color-preview').style.background = hex;
@@ -495,7 +515,7 @@ function renderColorPicker(container) {
 
 // Base64
 function renderBase64(container) {
-  container.innerHTML = '<div class="base64-app"><div class="base64-header">🔤 Base64 编解码</div><textarea id="base64-input" placeholder="输入文本..."></textarea><div class="base64-buttons"><button id="base64-encode">编码 →</button><button id="base64-decode">← 解码</button></div><textarea id="base64-output" placeholder="结果..." readonly></textarea></div>';
+  container.innerHTML = '<div class="base64-app"><div class="base64-header">Base64 编解码</div><textarea id="base64-input" placeholder="输入文本..."></textarea><div class="base64-buttons"><button id="base64-encode">编码 →</button><button id="base64-decode">← 解码</button></div><textarea id="base64-output" placeholder="结果..." readonly></textarea></div>';
   document.getElementById('base64-encode').addEventListener('click', function() { try { document.getElementById('base64-output').value = btoa(document.getElementById('base64-input').value); } catch (e) { document.getElementById('base64-output').value = '编码失败'; } });
   document.getElementById('base64-decode').addEventListener('click', function() { try { document.getElementById('base64-output').value = atob(document.getElementById('base64-input').value); } catch (e) { document.getElementById('base64-output').value = '解码失败'; } });
 }
@@ -531,7 +551,7 @@ function renderMarkdown(container) {
 
 // 倒计时器
 function renderTimer(container) {
-  container.innerHTML = '<div class="timer-app"><div class="timer-header">⏳ 倒计时</div><div class="timer-input"><input type="number" id="timer-min" value="5" min="0" max="99"> 分 <input type="number" id="timer-sec" value="0" min="0" max="59"> 秒</div><div class="timer-display" id="timer-display">05:00</div><div class="timer-controls"><button id="timer-start">开始</button><button id="timer-reset">重置</button></div></div>';
+  container.innerHTML = '<div class="timer-app"><div class="timer-header">倒计时</div><div class="timer-input"><input type="number" id="timer-min" value="5" min="0" max="99"> 分 <input type="number" id="timer-sec" value="0" min="0" max="59"> 秒</div><div class="timer-display" id="timer-display">05:00</div><div class="timer-controls"><button id="timer-start">开始</button><button id="timer-reset">重置</button></div></div>';
   var interval = null, remaining = 300;
   function updateDisplay() { var min = Math.floor(remaining / 60), sec = remaining % 60; document.getElementById('timer-display').textContent = String(min).padStart(2, '0') + ':' + String(sec).padStart(2, '0'); }
   document.getElementById('timer-start').addEventListener('click', function() { if (!interval) { remaining = parseInt(document.getElementById('timer-min').value) * 60 + parseInt(document.getElementById('timer-sec').value); interval = setInterval(function() { remaining--; updateDisplay(); if (remaining <= 0) { clearInterval(interval); interval = null; alert('时间到！'); } }, 1000); } });
@@ -540,7 +560,7 @@ function renderTimer(container) {
 
 // 随机数
 function renderRandom(container) {
-  container.innerHTML = '<div class="random-app"><div class="random-header">🎲 随机数</div><div class="random-inputs"><label>最小: <input type="number" id="rand-min" value="1"></label><label>最大: <input type="number" id="rand-max" value="100"></label></div><button id="rand-generate">生成</button><div class="random-result" id="rand-result">?</div></div>';
+  container.innerHTML = '<div class="random-app"><div class="random-header">随机数</div><div class="random-inputs"><label>最小: <input type="number" id="rand-min" value="1"></label><label>最大: <input type="number" id="rand-max" value="100"></label></div><button id="rand-generate">生成</button><div class="random-result" id="rand-result">?</div></div>';
   document.getElementById('rand-generate').addEventListener('click', function() {
     var min = parseInt(document.getElementById('rand-min').value), max = parseInt(document.getElementById('rand-max').value);
     document.getElementById('rand-result').textContent = Math.floor(Math.random() * (max - min + 1)) + min;
@@ -549,7 +569,7 @@ function renderRandom(container) {
 
 // 硬币翻转
 function renderFlip(container) {
-  container.innerHTML = '<div class="flip-app"><div class="flip-header">🪙 硬币翻转</div><div class="flip-coin" id="flip-coin">?</div><button id="flip-btn">翻转</button><div class="flip-stats">正面: <span id="flip-heads">0</span> | 反面: <span id="flip-tails">0</span></div></div>';
+  container.innerHTML = '<div class="flip-app"><div class="flip-header">硬币翻转</div><div class="flip-coin" id="flip-coin">?</div><button id="flip-btn">翻转</button><div class="flip-stats">正面: <span id="flip-heads">0</span> | 反面: <span id="flip-tails">0</span></div></div>';
   var heads = 0, tails = 0;
   document.getElementById('flip-btn').addEventListener('click', function() {
     var isHeads = Math.random() > 0.5;

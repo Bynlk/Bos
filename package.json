@@ -1,0 +1,9 @@
+{
+  "name": "bos-liquid-desktop",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A zero-dependency Liquid Glass desktop workspace built with HTML, CSS, and JavaScript.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

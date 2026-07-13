@@ -4,16 +4,18 @@
  */
 
 function renderSettings(container) {
+  function navAppIcon(id) { return '<span class="settings-nav-symbol">' + getAppIconMarkup(id) + '</span>'; }
+  function navSystemIcon(id) { return '<span class="settings-nav-symbol">' + BosIcons.systemIconSvg(id) + '</span>'; }
   container.innerHTML = '<div class="settings-app">' +
     '<div class="settings-nav">' +
-      '<div class="nav-item active" data-section="theme"><span>🎨</span> ' + t('settingsTheme') + '</div>' +
-      '<div class="nav-item" data-section="display"><span>🖥️</span> ' + t('settingsDisplay') + '</div>' +
-      '<div class="nav-item" data-section="sound"><span>🔊</span> ' + t('settingsSound') + '</div>' +
-      '<div class="nav-item" data-section="account"><span>👤</span> ' + t('settingsAccount') + '</div>' +
-      '<div class="nav-item" data-section="privacy"><span>🔒</span> ' + t('settingsPrivacy') + '</div>' +
-      '<div class="nav-item" data-section="system"><span>⚙️</span> ' + t('settingsSystem') + '</div>' +
-      '<div class="nav-item" data-section="shortcuts"><span>⌨️</span> ' + t('settingsShortcuts') + '</div>' +
-      '<div class="nav-item" data-section="about"><span>ℹ️</span> ' + t('settingsAbout') + '</div>' +
+      '<button type="button" class="nav-item active" data-section="theme">' + navAppIcon('colorpicker') + t('settingsTheme') + '</button>' +
+      '<button type="button" class="nav-item" data-section="display">' + navAppIcon('monitor') + t('settingsDisplay') + '</button>' +
+      '<button type="button" class="nav-item" data-section="sound">' + navSystemIcon('volume') + t('settingsSound') + '</button>' +
+      '<button type="button" class="nav-item" data-section="account">' + navAppIcon('my-computer') + t('settingsAccount') + '</button>' +
+      '<button type="button" class="nav-item" data-section="privacy">' + navAppIcon('settings') + t('settingsPrivacy') + '</button>' +
+      '<button type="button" class="nav-item" data-section="system">' + navAppIcon('settings') + t('settingsSystem') + '</button>' +
+      '<button type="button" class="nav-item" data-section="shortcuts">' + navAppIcon('terminal') + t('settingsShortcuts') + '</button>' +
+      '<button type="button" class="nav-item" data-section="about">' + navSystemIcon('info') + t('settingsAbout') + '</button>' +
     '</div>' +
     '<div class="settings-content" id="settings-content"></div>' +
   '</div>';
@@ -44,12 +46,12 @@ function renderSettings(container) {
             '<div class="settings-card"><div class="setting-row">' +
               '<label>' + t('selectAccent') + '</label>' +
               '<div class="accent-colors">' +
-                '<span class="accent-dot active" data-color="#d4a574" style="background:#d4a574"></span>' +
-                '<span class="accent-dot" data-color="#2563eb" style="background:#2563eb"></span>' +
-                '<span class="accent-dot" data-color="#22c55e" style="background:#22c55e"></span>' +
-                '<span class="accent-dot" data-color="#ef4444" style="background:#ef4444"></span>' +
-                '<span class="accent-dot" data-color="#8b5cf6" style="background:#8b5cf6"></span>' +
-                '<span class="accent-dot" data-color="#ec4899" style="background:#ec4899"></span>' +
+                '<button type="button" class="accent-dot' + (Bos.settings.accentColor === '#d4a574' ? ' active' : '') + '" aria-label="暖金色" data-color="#d4a574" style="--dot-color:#d4a574"></button>' +
+                '<button type="button" class="accent-dot' + (Bos.settings.accentColor === '#4c72ff' ? ' active' : '') + '" aria-label="蓝色" data-color="#4c72ff" style="--dot-color:#4c72ff"></button>' +
+                '<button type="button" class="accent-dot' + (Bos.settings.accentColor === '#22c55e' ? ' active' : '') + '" aria-label="绿色" data-color="#22c55e" style="--dot-color:#22c55e"></button>' +
+                '<button type="button" class="accent-dot' + (Bos.settings.accentColor === '#ef4444' ? ' active' : '') + '" aria-label="红色" data-color="#ef4444" style="--dot-color:#ef4444"></button>' +
+                '<button type="button" class="accent-dot' + (Bos.settings.accentColor === '#8b5cf6' ? ' active' : '') + '" aria-label="紫色" data-color="#8b5cf6" style="--dot-color:#8b5cf6"></button>' +
+                '<button type="button" class="accent-dot' + (Bos.settings.accentColor === '#ec4899' ? ' active' : '') + '" aria-label="粉色" data-color="#ec4899" style="--dot-color:#ec4899"></button>' +
               '</div>' +
             '</div></div>' +
           '</div>';
@@ -134,10 +136,12 @@ function renderSettings(container) {
         });
         contentArea.querySelector('#anim-toggle').addEventListener('change', function(e) {
           Bos.settings.animations = e.target.checked;
+          applyMotionSettings();
           saveSettings();
         });
         contentArea.querySelector('#transition-toggle').addEventListener('change', function(e) {
           Bos.settings.transitions = e.target.checked;
+          applyMotionSettings();
           saveSettings();
         });
         contentArea.querySelector('#taskbar-pos').addEventListener('change', function(e) {
@@ -157,8 +161,8 @@ function renderSettings(container) {
               '<div class="setting-row">' +
                 '<label>' + t('systemVolume') + '</label>' +
                 '<div class="control">' +
-                  '<input type="range" min="0" max="100" value="' + Bos.settings.volume + '" id="volume-slider">' +
-                  '<span id="volume-value" style="min-width:40px;text-align:right;font-size:var(--font-size-sm);color:var(--text-secondary)">' + Bos.settings.volume + '%</span>' +
+                  '<input type="range" min="0" max="100" value="' + Bos.settings.volume + '" id="settings-volume-slider" data-volume-control>' +
+                  '<span id="volume-value" data-volume-output style="min-width:40px;text-align:right;font-size:var(--font-size-sm);color:var(--text-secondary)">' + Bos.settings.volume + '%</span>' +
                 '</div>' +
               '</div>' +
               '<div class="setting-row">' +
@@ -170,17 +174,18 @@ function renderSettings(container) {
               '</div>' +
             '</div>' +
           '</div>';
-        var volSlider = contentArea.querySelector('#volume-slider');
+        var volSlider = contentArea.querySelector('#settings-volume-slider');
         var volValue = contentArea.querySelector('#volume-value');
         volSlider.addEventListener('input', function() {
           Bos.settings.volume = parseInt(volSlider.value);
-          volValue.textContent = volSlider.value + '%';
+          updateVolumeControls();
           saveSettings();
           notifyBosDataChange({ type: 'settings', key: 'volume' });
         });
         contentArea.querySelector('#sound-toggle').addEventListener('change', function(e) {
           Bos.settings.soundEnabled = e.target.checked;
           saveSettings();
+          if (e.target.checked) playFeedbackTone();
         });
         break;
 
@@ -264,6 +269,10 @@ function renderSettings(container) {
           '</div>';
         contentArea.querySelector('#history-toggle').addEventListener('change', function(e) {
           Bos.settings.saveHistory = e.target.checked;
+          if (!e.target.checked) {
+            ShellState.recentApps = [];
+            localStorage.removeItem('bos-recent-apps');
+          }
           saveSettings();
         });
         contentArea.querySelector('#autosave-toggle').addEventListener('change', function(e) {
