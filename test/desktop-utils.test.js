@@ -12,7 +12,15 @@ const {
   resolveAppSelection,
   shouldOpenDesktopIconOnClick,
   isTodoRecord,
-  setNestedFileContent
+  setNestedFileContent,
+  encodeBase64Utf8,
+  decodeBase64Utf8,
+  randomInteger,
+  normalizeTimerDuration,
+  renderSafeMarkdown,
+  getFileSystemDirectory,
+  isValidEntryName,
+  createFileSystemEntry
 } = require('../js/core/desktop-utils.js');
 
 const apps = {
@@ -117,4 +125,60 @@ test('setNestedFileContent updates a file without breaking the tree', () => {
   assert.equal(setNestedFileContent(fs, ['root', 'docs', 'a.md'], 'new'), true);
   assert.equal(fs.root.docs.children['a.md'].content, 'new');
   assert.equal(setNestedFileContent(fs, ['root', 'missing.md'], 'x'), false);
+});
+
+test('Base64 utilities round-trip Unicode text', () => {
+  const source = 'Bos 你好 🫧';
+  const encoded = encodeBase64Utf8(source);
+  assert.equal(encoded, 'Qm9zIOS9oOWlvSDwn6un');
+  assert.equal(decodeBase64Utf8(encoded), source);
+  assert.throws(() => decodeBase64Utf8('%%%'));
+});
+
+test('randomInteger rejects unusable ranges and includes both boundaries', () => {
+  assert.equal(randomInteger(20, 10, 0.5), null);
+  assert.equal(randomInteger('', 10, 0.5), null);
+  assert.equal(randomInteger(1, 3, 0), 1);
+  assert.equal(randomInteger(1, 3, 0.999999), 3);
+});
+
+test('normalizeTimerDuration validates bounds and a positive duration', () => {
+  assert.equal(normalizeTimerDuration(0, 2), 2);
+  assert.equal(normalizeTimerDuration(1, 0), 60);
+  assert.equal(normalizeTimerDuration(0, 0), null);
+  assert.equal(normalizeTimerDuration(0, 60), null);
+  assert.equal(normalizeTimerDuration('', 5), null);
+});
+
+test('Markdown rendering keeps supported formatting without executing HTML', () => {
+  const rendered = renderSafeMarkdown('# Title\n\n**bold**\n\n- item\n<img src=x onerror=alert(1)>');
+  assert.match(rendered, /<h1>Title<\/h1>/);
+  assert.match(rendered, /<strong>bold<\/strong>/);
+  assert.match(rendered, /<li>item<\/li>/);
+  assert.doesNotMatch(rendered, /<img/);
+  assert.match(rendered, /&lt;img/);
+});
+
+test('getFileSystemDirectory resolves root and arbitrarily nested folders', () => {
+  const fs = { root: { docs: { type: 'folder', children: { nested: { type: 'folder', children: { 'a.txt': { type: 'file' } } } } } } };
+  assert.equal(getFileSystemDirectory(fs, ['root']), fs.root);
+  assert.equal(getFileSystemDirectory(fs, ['root', 'docs']), fs.root.docs.children);
+  assert.equal(getFileSystemDirectory(fs, ['root', 'docs', 'nested']), fs.root.docs.children.nested.children);
+  assert.equal(getFileSystemDirectory(fs, ['root', 'missing']), null);
+});
+
+test('filesystem entry names reject path separators but allow quotes safely', () => {
+  assert.equal(isValidEntryName('notes.md'), true);
+  assert.equal(isValidEntryName('say "hi".txt'), true);
+  assert.equal(isValidEntryName('slash/name.txt'), false);
+  assert.equal(isValidEntryName('..'), false);
+  assert.equal(isValidEntryName(''), false);
+});
+
+test('createFileSystemEntry never overwrites existing user data', () => {
+  const directory = { 'keep.txt': { type: 'file', content: 'important' } };
+  assert.equal(createFileSystemEntry(directory, 'keep.txt', { type: 'file', content: '' }), false);
+  assert.equal(directory['keep.txt'].content, 'important');
+  assert.equal(createFileSystemEntry(directory, 'new.txt', { type: 'file', content: '' }), true);
+  assert.equal(directory['new.txt'].type, 'file');
 });

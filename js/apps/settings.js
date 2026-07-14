@@ -197,14 +197,15 @@ function renderSettings(container) {
               '<div class="setting-row">' +
                 '<label>' + t('accountName') + '</label>' +
                 '<div class="control">' +
-                  '<input type="text" class="text-input" value="' + escapeHtml(Bos.settings.accountName) + '" id="account-name-input" placeholder="输入名称">' +
+                  '<input type="text" class="text-input" id="account-name-input" placeholder="输入名称">' +
                 '</div>' +
               '</div>' +
               '<div class="setting-row">' +
                 '<label>' + t('avatar') + '</label>' +
                 '<div class="control">' +
-                  '<div class="avatar-preview" id="avatar-preview">' + (Bos.settings.avatar || '👤') + '</div>' +
+                  '<div class="avatar-preview" id="avatar-preview"></div>' +
                   '<select class="text-input" id="avatar-select" style="width:100px">' +
+                    '<option value="B">B</option>' +
                     '<option value="👤">👤</option>' +
                     '<option value="😊">😊</option>' +
                     '<option value="😎">😎</option>' +
@@ -216,7 +217,14 @@ function renderSettings(container) {
               '</div>' +
             '</div>' +
           '</div>';
-        contentArea.querySelector('#account-name-input').addEventListener('change', function(e) {
+        var accountNameInput = contentArea.querySelector('#account-name-input');
+        var avatarSelect = contentArea.querySelector('#avatar-select');
+        var avatarPreview = contentArea.querySelector('#avatar-preview');
+        var allowedAvatars = ['B', '👤', '😊', '😎', '🤖', '🐱', '🦊'];
+        accountNameInput.value = Bos.settings.accountName;
+        avatarSelect.value = allowedAvatars.includes(Bos.settings.avatar) ? Bos.settings.avatar : 'B';
+        avatarPreview.textContent = avatarSelect.value;
+        accountNameInput.addEventListener('change', function(e) {
           Bos.settings.accountName = e.target.value.trim() || 'Bynlk';
           saveSettings();
           // 更新锁屏界面
@@ -225,9 +233,9 @@ function renderSettings(container) {
           }
           notifyBosDataChange({ type: 'settings', key: 'accountName' });
         });
-        contentArea.querySelector('#avatar-select').addEventListener('change', function(e) {
+        avatarSelect.addEventListener('change', function(e) {
           Bos.settings.avatar = e.target.value;
-          document.getElementById('avatar-preview').textContent = e.target.value;
+          avatarPreview.textContent = e.target.value;
           saveSettings();
           // 更新锁屏界面
           if (typeof updateLockScreenAccount === 'function') {
@@ -280,10 +288,10 @@ function renderSettings(container) {
           saveSettings();
         });
         contentArea.querySelector('#clear-data-btn').addEventListener('click', function() {
-          if (confirm(t('clearAllDataConfirm'))) {
-            localStorage.clear();
-            location.reload();
-          }
+          showBosDialog(contentArea, {
+            title: t('clearAllData'), message: t('clearAllDataConfirm'), confirmLabel: t('clear'), danger: true,
+            onConfirm: function() { localStorage.clear(); location.reload(); return true; }
+          });
         });
         break;
 

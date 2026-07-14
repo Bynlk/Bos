@@ -138,6 +138,87 @@
     return true;
   }
 
+  function encodeBase64Utf8(value) {
+    var bytes = new TextEncoder().encode(String(value == null ? '' : value));
+    var binary = '';
+    for (var index = 0; index < bytes.length; index++) binary += String.fromCharCode(bytes[index]);
+    return btoa(binary);
+  }
+
+  function decodeBase64Utf8(value) {
+    var binary = atob(String(value == null ? '' : value).trim());
+    var bytes = new Uint8Array(binary.length);
+    for (var index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  }
+
+  function randomInteger(minValue, maxValue, randomValue) {
+    if (minValue === '' || maxValue === '') return null;
+    var min = Number(minValue);
+    var max = Number(maxValue);
+    if (!Number.isFinite(min) || !Number.isFinite(max)) return null;
+    min = Math.ceil(min);
+    max = Math.floor(max);
+    if (min > max) return null;
+    var sample = randomValue === undefined ? Math.random() : Number(randomValue);
+    if (!Number.isFinite(sample) || sample < 0 || sample >= 1) return null;
+    return Math.floor(sample * (max - min + 1)) + min;
+  }
+
+  function normalizeTimerDuration(minutesValue, secondsValue) {
+    if (minutesValue === '' || secondsValue === '') return null;
+    var minutes = Number(minutesValue);
+    var seconds = Number(secondsValue);
+    if (!Number.isInteger(minutes) || !Number.isInteger(seconds)) return null;
+    if (minutes < 0 || minutes > 99 || seconds < 0 || seconds > 59) return null;
+    var total = minutes * 60 + seconds;
+    return total > 0 ? total : null;
+  }
+
+  function escapeMarkup(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function renderSafeMarkdown(value) {
+    var text = escapeMarkup(value);
+    text = text.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+    text = text.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+    text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    text = text.replace(/\*(.+?)\*/g, '<em>$1</em>');
+    text = text.replace(/^- (.+)$/gm, '<li>$1</li>');
+    return text.replace(/\n/g, '<br>');
+  }
+
+  function getFileSystemDirectory(fileSystem, pathParts) {
+    if (!fileSystem || typeof fileSystem !== 'object' || !Array.isArray(pathParts) || pathParts[0] !== 'root') return null;
+    var directory = fileSystem.root;
+    if (!directory || typeof directory !== 'object' || Array.isArray(directory)) return null;
+    for (var index = 1; index < pathParts.length; index++) {
+      var node = directory[pathParts[index]];
+      if (!node || node.type !== 'folder' || !node.children || typeof node.children !== 'object' || Array.isArray(node.children)) return null;
+      directory = node.children;
+    }
+    return directory;
+  }
+
+  function isValidEntryName(value) {
+    var name = String(value == null ? '' : value).trim();
+    return Boolean(name) && name !== '.' && name !== '..' && !/[\\/\0]/.test(name);
+  }
+
+  function createFileSystemEntry(directory, name, entry) {
+    if (!directory || typeof directory !== 'object' || !isValidEntryName(name)) return false;
+    var normalized = String(name).trim();
+    if (Object.prototype.hasOwnProperty.call(directory, normalized)) return false;
+    directory[normalized] = entry;
+    return true;
+  }
+
   return {
     normalizeQuery: normalizeQuery,
     rankApps: rankApps,
@@ -149,6 +230,14 @@
     resolveAppSelection: resolveAppSelection,
     shouldOpenDesktopIconOnClick: shouldOpenDesktopIconOnClick,
     isTodoRecord: isTodoRecord,
-    setNestedFileContent: setNestedFileContent
+    setNestedFileContent: setNestedFileContent,
+    encodeBase64Utf8: encodeBase64Utf8,
+    decodeBase64Utf8: decodeBase64Utf8,
+    randomInteger: randomInteger,
+    normalizeTimerDuration: normalizeTimerDuration,
+    renderSafeMarkdown: renderSafeMarkdown,
+    getFileSystemDirectory: getFileSystemDirectory,
+    isValidEntryName: isValidEntryName,
+    createFileSystemEntry: createFileSystemEntry
   };
 });

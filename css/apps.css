@@ -592,3 +592,16 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.1); }
   .md-split textarea { border-right: 0; border-bottom: 1px solid var(--border); }
   .weather-app, .todo-app { padding: 18px; }
 }
+/* 应用内模态对话：避免浏览器原生 prompt/confirm 阻塞桌面交互 */
+.bos-app-dialog-backdrop { position:absolute; inset:0; z-index:30; display:grid; place-items:center; padding:20px; background:rgba(7,18,38,.32); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+.bos-app-dialog { width:min(360px,100%); padding:22px; border:1px solid rgba(255,255,255,.54); border-radius:22px; background:linear-gradient(145deg,rgba(249,252,255,.94),rgba(222,234,250,.88)); box-shadow:0 24px 70px rgba(7,20,48,.28),inset 0 1px rgba(255,255,255,.8); color:var(--text-primary); }
+.bos-app-dialog h3 { margin:0 0 8px; font-size:var(--font-size-lg); }
+.bos-app-dialog p { margin:0 0 16px; color:var(--text-secondary); line-height:1.55; }
+.bos-app-dialog-input { width:100%; height:42px; padding:0 12px; border:1px solid rgba(45,74,113,.2); border-radius:12px; background:rgba(255,255,255,.68); color:var(--text-primary); outline:none; }
+.bos-app-dialog-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent); }
+.bos-app-dialog-status { min-height:22px; padding-top:6px; color:#c44444; font-size:var(--font-size-xs); }
+.bos-app-dialog-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:10px; }
+.bos-app-dialog-actions button { min-width:76px; height:38px; padding:0 14px; border:0; border-radius:12px; cursor:pointer; }
+.bos-app-dialog-actions .primary { color:#fff; background:var(--accent); }
+.bos-app-dialog-actions .danger { color:#fff; background:#d64d56; }
+[data-theme="dark"] .bos-app-dialog { background:linear-gradient(145deg,rgba(37,50,73,.96),rgba(20,30,49,.92)); border-color:rgba(255,255,255,.16); }

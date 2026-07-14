@@ -3,6 +3,104 @@
  * 窗口创建、拖动、调整大小、最大化、最小化、关闭
  */
 
+function showBosDialog(container, options) {
+  if (!container) return null;
+  var config = options || {};
+  var existing = container.querySelector('.bos-app-dialog-backdrop');
+  if (existing) existing.remove();
+
+  var backdrop = document.createElement('div');
+  backdrop.className = 'bos-app-dialog-backdrop';
+  var dialog = document.createElement('form');
+  dialog.className = 'bos-app-dialog';
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.setAttribute('aria-label', config.title || '确认操作');
+
+  var title = document.createElement('h3');
+  title.textContent = config.title || '确认操作';
+  dialog.appendChild(title);
+  if (config.message) {
+    var message = document.createElement('p');
+    message.textContent = config.message;
+    dialog.appendChild(message);
+  }
+
+  var input = null;
+  if (config.input) {
+    input = document.createElement('input');
+    input.className = 'bos-app-dialog-input';
+    input.type = 'text';
+    input.value = config.value || '';
+    input.placeholder = config.placeholder || '';
+    input.setAttribute('aria-label', config.inputLabel || config.title || '输入');
+    dialog.appendChild(input);
+  }
+
+  var status = document.createElement('div');
+  status.className = 'bos-app-dialog-status';
+  status.setAttribute('role', 'status');
+  dialog.appendChild(status);
+
+  var actions = document.createElement('div');
+  actions.className = 'bos-app-dialog-actions';
+  var cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.textContent = config.cancelLabel || '取消';
+  var confirm = document.createElement('button');
+  confirm.type = 'submit';
+  confirm.className = config.danger ? 'danger' : 'primary';
+  confirm.textContent = config.confirmLabel || '确认';
+  actions.appendChild(cancel);
+  actions.appendChild(confirm);
+  dialog.appendChild(actions);
+  backdrop.appendChild(dialog);
+  container.appendChild(backdrop);
+
+  function close() { backdrop.remove(); }
+  cancel.addEventListener('click', close);
+  backdrop.addEventListener('mousedown', function(event) {
+    if (event.target === backdrop) close();
+  });
+  dialog.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') { event.preventDefault(); close(); }
+  });
+  dialog.addEventListener('submit', function(event) {
+    event.preventDefault();
+    var value = input ? input.value.trim() : true;
+    var result = typeof config.onConfirm === 'function' ? config.onConfirm(value) : true;
+    if (typeof result === 'string' && result) {
+      status.textContent = result;
+      if (input) input.focus();
+      return;
+    }
+    if (result !== false) close();
+  });
+  setTimeout(function() { (input || confirm).focus(); }, 0);
+  return backdrop;
+}
+
+function registerWindowCleanup(container, callback) {
+  var win = container && container.closest ? container.closest('.window') : null;
+  if (!win || typeof callback !== 'function') return;
+  if (!Array.isArray(win._bosCleanupCallbacks)) win._bosCleanupCallbacks = [];
+  win._bosCleanupCallbacks.push(callback);
+}
+
+function registerWindowBeforeClose(container, callback) {
+  var win = container && container.closest ? container.closest('.window') : null;
+  if (!win || typeof callback !== 'function') return;
+  win._bosBeforeClose = callback;
+}
+
+function runWindowCleanup(win) {
+  var callbacks = win && Array.isArray(win._bosCleanupCallbacks) ? win._bosCleanupCallbacks.splice(0) : [];
+  callbacks.forEach(function(callback) {
+    try { callback(); }
+    catch (error) { console.warn('Window cleanup failed:', error); }
+  });
+}
+
 function createWindow(appId) {
   const app = Bos.apps[appId];
   if (!app) return null;
@@ -92,9 +190,12 @@ function openApp(appId) {
   if (typeof recordRecentApp === 'function') recordRecentApp(appId);
 }
 
-function closeWindow(appId) {
+function closeWindow(appId, force) {
   const win = Bos.windows[appId];
   if (!win) return;
+  if (!force && typeof win._bosBeforeClose === 'function' && win._bosBeforeClose() === false) return;
+  win._bosBeforeClose = null;
+  runWindowCleanup(win);
   win.classList.add('closing');
   setTimeout(() => {
     win.remove();
