@@ -137,7 +137,7 @@
   function supportsRefraction(win) {
     if (!win || !win.CSS || typeof win.CSS.supports !== 'function') return false;
     var ua = win.navigator && win.navigator.userAgent ? win.navigator.userAgent : '';
-    if (/Firefox/i.test(ua)) return false;
+    if (!/(?:Chrome|Chromium|CriOS|Edg|OPR)\//i.test(ua) || /Firefox\//i.test(ua)) return false;
     return win.CSS.supports('backdrop-filter', 'url("#bos-liquid-panel")') ||
       win.CSS.supports('-webkit-backdrop-filter', 'url("#bos-liquid-panel")');
   }

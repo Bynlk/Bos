@@ -37,6 +37,13 @@ test('profiles expose stronger capsule refraction than panel and chrome', () => 
   assert.ok(liquid.profiles.capsule.aberration > 0);
 });
 
+test('SVG backdrop refraction is enabled only for compatible Chromium engines', () => {
+  const css = { supports: () => true };
+  assert.equal(liquid.supportsRefraction({ CSS: css, navigator: { userAgent: 'Mozilla/5.0 Chrome/126 Safari/537.36' } }), true);
+  assert.equal(liquid.supportsRefraction({ CSS: css, navigator: { userAgent: 'Mozilla/5.0 Version/18.0 Safari/605.1.15' } }), false);
+  assert.equal(liquid.supportsRefraction({ CSS: css, navigator: { userAgent: 'Mozilla/5.0 Firefox/127.0' } }), false);
+});
+
 test('priority shell surfaces opt into explicit liquid profiles', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
   assert.match(html, /id="menu-bar"[^>]*data-liquid="chrome"/);
