@@ -21,7 +21,7 @@ Bos 是一个零依赖、纯前端的桌面工作区。它融合 macOS 的空间
 ## ✨ 功能特性
 
 ### 设计系统
-- **Liquid Glass**：多层半透明材质、背景折射感、内高光与边缘描边
+- **Liquid Glass**：SVG 背景折射、轻微 RGB 色散、指针响应镜面边缘与按压形变
 - **统一图标**：21 个应用使用同一套纯 SVG 线性符号
 - **亮色 / 暗色模式**：一键切换，实时生效
 - **6 种强调色**：橙、蓝、绿、红、紫、粉，亮色/暗色模式均生效
@@ -164,9 +164,11 @@ Bos/
 
 **Bynlk** — 开发者
 
-- 版本：2.0.0 Liquid Glass
+- 版本：2.1.0 Refractive Liquid Glass
 - 有bug请提交issue啦！
 
 ## 📄 License
 
 [MIT](LICENSE)
+
+Liquid Glass 的 SVG displacement 技术路线参考了 Shu Ding 的 MIT 项目 [liquid-glass](https://github.com/shuding/liquid-glass)；Bos 使用独立的材质配置、滤镜组合与交互实现。

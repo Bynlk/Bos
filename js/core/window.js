@@ -130,7 +130,7 @@ function createWindow(appId) {
   win.style.zIndex = ++Bos.windowZIndex;
 
   win.innerHTML = `
-    <div class="titlebar" data-window="${appId}">
+    <div class="titlebar" data-window="${appId}" data-liquid="chrome">
       <div class="window-controls">
         <button class="dot close" type="button" data-action="close" title="${t('closeWindow')}" aria-label="${t('closeWindow')}">
           <svg viewBox="0 0 12 12"><path d="M3.5 3.5l5 5M8.5 3.5l-5 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
@@ -150,6 +150,7 @@ function createWindow(appId) {
   `;
 
   container.appendChild(win);
+  if (typeof BosLiquidGlass !== 'undefined') BosLiquidGlass.enhance(win, window);
   setTimeout(() => win.classList.remove('opening'), 300);
 
   win.querySelector('.dot.close').addEventListener('click', (e) => { e.stopPropagation(); closeWindow(appId); });

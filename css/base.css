@@ -6,19 +6,23 @@
   --bg-tertiary: rgba(205, 218, 238, 0.58);
   --bg-card: rgba(255, 255, 255, 0.68);
   --bg-input: rgba(255, 255, 255, 0.56);
-  --bg-window: rgba(244, 248, 255, 0.82);
-  --bg-titlebar: rgba(244, 248, 255, 0.56);
+  --bg-window: rgba(241, 246, 253, 0.76);
+  --bg-titlebar: rgba(218, 234, 252, 0.2);
   --bg-hover: rgba(255, 255, 255, 0.36);
   --bg-active: rgba(255, 255, 255, 0.52);
-  --bg-menu: rgba(224, 235, 252, 0.62);
+  --bg-menu: rgba(218, 234, 252, 0.28);
   --bg-overlay: rgba(3, 9, 20, 0.24);
 
-  --glass: rgba(233, 241, 253, 0.58);
-  --glass-strong: rgba(242, 247, 255, 0.76);
-  --glass-soft: rgba(239, 246, 255, 0.38);
-  --glass-edge: rgba(255, 255, 255, 0.72);
-  --glass-inner: rgba(255, 255, 255, 0.42);
-  --glass-dark-edge: rgba(37, 62, 96, 0.14);
+  --glass: rgba(202, 226, 252, 0.13);
+  --glass-strong: rgba(232, 244, 255, 0.2);
+  --glass-soft: rgba(218, 237, 255, 0.1);
+  --glass-edge: rgba(255, 255, 255, 0.62);
+  --glass-inner: rgba(255, 255, 255, 0.34);
+  --glass-dark-edge: rgba(8, 29, 61, 0.22);
+  --stable-surface: rgba(241, 246, 253, 0.86);
+  --stable-surface-secondary: rgba(223, 234, 248, 0.78);
+  --liquid-fill: rgba(204, 228, 255, 0.12);
+  --liquid-fill-strong: rgba(235, 247, 255, 0.2);
 
   --accent: #4c72ff;
   --accent-light: rgba(76, 114, 255, 0.16);
@@ -82,18 +86,22 @@
   --bg-tertiary: rgba(45, 59, 82, 0.72);
   --bg-card: rgba(24, 35, 55, 0.82);
   --bg-input: rgba(28, 40, 62, 0.8);
-  --bg-window: rgba(11, 18, 32, 0.86);
-  --bg-titlebar: rgba(18, 28, 47, 0.72);
+  --bg-window: rgba(10, 18, 32, 0.8);
+  --bg-titlebar: rgba(12, 27, 49, 0.24);
   --bg-hover: rgba(255, 255, 255, 0.07);
   --bg-active: rgba(255, 255, 255, 0.11);
-  --bg-menu: rgba(13, 23, 41, 0.76);
+  --bg-menu: rgba(10, 23, 43, 0.32);
   --bg-overlay: rgba(0, 0, 0, 0.44);
-  --glass: rgba(14, 24, 43, 0.64);
-  --glass-strong: rgba(18, 30, 52, 0.82);
-  --glass-soft: rgba(18, 30, 52, 0.46);
-  --glass-edge: rgba(255, 255, 255, 0.2);
-  --glass-inner: rgba(255, 255, 255, 0.08);
+  --glass: rgba(7, 18, 36, 0.16);
+  --glass-strong: rgba(16, 34, 59, 0.24);
+  --glass-soft: rgba(12, 28, 50, 0.12);
+  --glass-edge: rgba(255, 255, 255, 0.24);
+  --glass-inner: rgba(255, 255, 255, 0.12);
   --glass-dark-edge: rgba(0, 0, 0, 0.26);
+  --stable-surface: rgba(10, 18, 32, 0.9);
+  --stable-surface-secondary: rgba(20, 31, 50, 0.82);
+  --liquid-fill: rgba(8, 22, 43, 0.15);
+  --liquid-fill-strong: rgba(22, 43, 70, 0.23);
   --text-primary: #f5f8ff;
   --text-secondary: #b7c5d9;
   --text-tertiary: #91a3bd;
@@ -148,9 +156,10 @@ body {
   font-size: var(--font-size-base);
   color: var(--text-primary);
   background:
-    radial-gradient(ellipse 82% 94% at 12% 92%, rgba(95, 211, 255, 0.92), transparent 62%),
-    radial-gradient(ellipse 72% 92% at 92% 14%, rgba(150, 118, 255, 0.86), transparent 64%),
-    linear-gradient(135deg, var(--wallpaper-base) 4%, #123064 42%, #4d4ca4 72%, var(--wallpaper-c) 118%);
+    radial-gradient(ellipse 68% 82% at 6% 96%, rgba(74, 216, 255, 0.92), transparent 62%),
+    radial-gradient(ellipse 58% 84% at 96% 6%, rgba(139, 117, 255, 0.9), transparent 64%),
+    radial-gradient(circle at 73% 64%, rgba(255, 127, 187, 0.36), transparent 22%),
+    linear-gradient(132deg, #050b18 2%, #0b2d69 42%, #353d9a 70%, #c067a8 120%);
   user-select: none;
   transition: color var(--transition-slow), background var(--transition-slow);
 }

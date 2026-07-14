@@ -5,21 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bos - By Bynlk</title>
   <link rel="icon" href="assets/bos-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/base.css?v=2.0.0-qa2">
-  <link rel="stylesheet" href="css/layout.css?v=2.0.0-qa2">
-  <link rel="stylesheet" href="css/apps.css?v=2.0.0-qa2">
+  <link rel="stylesheet" href="css/base.css?v=2.1.0-liquid">
+  <link rel="stylesheet" href="css/layout.css?v=2.1.0-liquid">
+  <link rel="stylesheet" href="css/apps.css?v=2.1.0-liquid">
 </head>
 <body>
   <div class="wallpaper-shape wallpaper-shape-a" aria-hidden="true"></div>
   <div class="wallpaper-shape wallpaper-shape-b" aria-hidden="true"></div>
   <div class="wallpaper-wave" aria-hidden="true"></div>
+  <div class="wallpaper-detail" aria-hidden="true"></div>
+  <div class="wallpaper-orbit wallpaper-orbit-a" aria-hidden="true"></div>
+  <div class="wallpaper-orbit wallpaper-orbit-b" aria-hidden="true"></div>
 
   <section id="lock-screen" aria-label="Bos 锁定屏幕" tabindex="0">
     <div class="lock-brand"><span class="brand-glyph">B</span><span>Bos</span></div>
     <div class="lock-content">
       <div class="time-display" id="lock-time">00:00:00</div>
       <div class="date-display" id="lock-date"></div>
-      <div class="lock-user glass-surface">
+      <div class="lock-user glass-surface" data-liquid="capsule">
         <div class="lock-avatar" id="lock-avatar">👤</div>
         <div>
           <div class="lock-account-name" id="lock-account-name">Bynlk</div>
@@ -31,7 +34,7 @@
     <div class="lock-footer">纯前端 · 数据只保存在这台设备</div>
   </section>
 
-  <header id="menu-bar" class="glass-bar" aria-label="系统菜单栏">
+  <header id="menu-bar" class="glass-bar" data-liquid="chrome" aria-label="系统菜单栏">
     <div class="menu-bar-left">
       <button class="menu-brand" type="button" id="menu-brand" aria-label="打开应用中心">BOS</button>
       <span class="active-app-name" id="active-app-name">桌面</span>
@@ -51,13 +54,13 @@
 
   <main id="desktop" aria-label="Bos 桌面">
     <section id="desktop-widgets" aria-label="桌面组件">
-      <article class="desktop-widget today-widget glass-surface">
+      <article class="desktop-widget today-widget glass-surface" data-liquid="panel">
         <div class="widget-kicker" id="widget-location">今天 · 上海</div>
         <div class="widget-time" id="widget-time">09:41</div>
         <div class="widget-date" id="widget-date">7月14日，星期二</div>
         <div class="widget-weather"><span id="widget-weather">24° 多云</span><span class="widget-separator"></span><span>专注模式</span></div>
       </article>
-      <article class="desktop-widget tasks-widget glass-surface">
+      <article class="desktop-widget tasks-widget glass-surface" data-liquid="panel">
         <div class="widget-heading-row"><h2>下一步</h2><button type="button" class="widget-action" data-open-app="todo">查看全部</button></div>
         <div id="widget-tasks" class="widget-task-list"></div>
         <button type="button" class="widget-footer" data-open-app="todo">在待办事项中继续 <span>→</span></button>
@@ -66,7 +69,7 @@
     <section id="desktop-icons" aria-label="桌面快捷方式"></section>
   </main>
 
-  <nav id="taskbar" class="glass-surface" aria-label="Dock">
+  <nav id="taskbar" class="glass-surface" data-liquid="capsule" aria-label="Dock">
     <button class="start-btn dock-app" id="start-btn" type="button" title="应用中心" aria-label="打开应用中心">
       <span class="dock-icon icon-launcher"><i></i><i></i><i></i><i></i></span>
     </button>
@@ -85,7 +88,7 @@
     </div>
   </nav>
 
-  <section id="start-menu" class="glass-surface" aria-label="应用中心">
+  <section id="start-menu" class="glass-surface" data-liquid="panel" aria-label="应用中心">
     <div class="launcher-header"><h1>应用</h1><button class="launcher-close" type="button" aria-label="关闭应用中心">×</button></div>
     <label class="search-box" for="start-search">
       <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"></circle><path d="m13 13 4 4"></path></svg>
@@ -99,7 +102,7 @@
   </section>
 
   <section id="spotlight" class="spotlight-overlay" role="dialog" aria-modal="true" aria-label="聚焦搜索">
-    <div class="spotlight-panel glass-surface">
+    <div class="spotlight-panel glass-surface" data-liquid="panel">
       <label class="spotlight-search" for="spotlight-input">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"></circle><path d="m15 15 5 5"></path></svg>
         <input id="spotlight-input" type="search" placeholder="搜索应用，或输入“打开 计算器”" aria-label="聚焦搜索" autocomplete="off">
@@ -110,7 +113,7 @@
     </div>
   </section>
 
-  <aside id="notification-center" class="glass-surface" aria-label="通知中心">
+  <aside id="notification-center" class="glass-surface" data-liquid="panel" aria-label="通知中心">
     <div class="nc-header-row"><div><span class="nc-overline">系统</span><div class="nc-header">通知中心</div></div><span class="nc-date" id="nc-date">今天</span></div>
     <div class="nc-empty">无新通知</div>
     <div class="control-grid">
@@ -123,7 +126,7 @@
     </div>
   </aside>
 
-  <div id="context-menu" class="glass-surface" role="menu">
+  <div id="context-menu" class="glass-surface" data-liquid="panel" role="menu">
     <button class="menu-item" type="button" data-action="refresh" role="menuitem"><span class="menu-icon"><svg class="system-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M18.5 9A7 7 0 0 0 6 6.5L4 9m2 6a7 7 0 0 0 12-1l2-2"/></svg></span> 刷新桌面</button>
     <div class="menu-divider"></div>
     <button class="menu-item" type="button" data-action="settings" role="menuitem"><span class="menu-icon"><svg class="system-symbol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 13.5v-3l-2-.6-.7-1.7 1-1.8-2.1-2.1-1.8 1-1.7-.7L11 2H8l-.6 2.1-1.7.7-1.8-1-2.1 2.1 1 1.8-.7 1.7L0 10v3l2.1.6.7 1.7-1 1.8 2.1 2.1 1.8-1 1.7.7L8 21h3l.6-2.1 1.7-.7 1.8 1 2.1-2.1-1-1.8.7-1.7z" transform="translate(1) scale(.92)"/></svg></span> 显示设置</button>
@@ -133,18 +136,19 @@
   <div id="windows-container" aria-live="polite"></div>
 
   <!-- 核心模块 -->
-  <script src="js/core/icons.js?v=2.0.0-qa2"></script>
-  <script src="js/core/state.js?v=2.0.0-qa2"></script>
-  <script src="js/core/desktop-utils.js?v=2.0.0-qa2"></script>
-  <script src="js/core/ui.js?v=2.0.0-qa2"></script>
-  <script src="js/core/window.js?v=2.0.0-qa2"></script>
+  <script src="js/core/icons.js?v=2.1.0-liquid"></script>
+  <script src="js/core/state.js?v=2.1.0-liquid"></script>
+  <script src="js/core/desktop-utils.js?v=2.1.0-liquid"></script>
+  <script src="js/core/liquid-glass.js?v=2.1.0-liquid"></script>
+  <script src="js/core/ui.js?v=2.1.0-liquid"></script>
+  <script src="js/core/window.js?v=2.1.0-liquid"></script>
 
   <!-- 应用模块 -->
-  <script src="js/apps/loader.js?v=2.0.0-qa2"></script>
-  <script src="js/apps/browser.js?v=2.0.0-qa2"></script>
-  <script src="js/apps/settings.js?v=2.0.0-qa2"></script>
-  <script src="js/apps/calculator.js?v=2.0.0-qa2"></script>
-  <script src="js/apps/tools.js?v=2.0.0-qa2"></script>
+  <script src="js/apps/loader.js?v=2.1.0-liquid"></script>
+  <script src="js/apps/browser.js?v=2.1.0-liquid"></script>
+  <script src="js/apps/settings.js?v=2.1.0-liquid"></script>
+  <script src="js/apps/calculator.js?v=2.1.0-liquid"></script>
+  <script src="js/apps/tools.js?v=2.1.0-liquid"></script>
 
   <!-- 初始化 -->
   <script>

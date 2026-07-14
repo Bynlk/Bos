@@ -798,6 +798,7 @@ function initUI() {
   initShellActions();
   initKeyboardShortcuts();
   updateTaskbar();
+  if (typeof BosLiquidGlass !== 'undefined') BosLiquidGlass.init(window);
   // 应用语言（放在最后，避免影响事件绑定）
   applyLanguage();
 }

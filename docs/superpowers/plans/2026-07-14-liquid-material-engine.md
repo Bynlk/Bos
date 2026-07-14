@@ -16,10 +16,10 @@
 - Create: `test/liquid-glass.test.js`
 - Create: `js/core/liquid-glass.js`
 
-- [ ] Write failing Node tests asserting `smoothStep`, rounded-rectangle distance, map byte bounds, neutral center, displaced rim and exported profiles.
-- [ ] Run `node --test test/liquid-glass.test.js` and confirm module-not-found failure.
-- [ ] Implement the pure helpers and UMD export without DOM side effects in Node.
-- [ ] Run the focused test and confirm all material contracts pass.
+- [x] Write failing Node tests asserting `smoothStep`, rounded-rectangle distance, map byte bounds, neutral center, displaced rim and exported profiles.
+- [x] Run `node --test test/liquid-glass.test.js` and confirm module-not-found failure.
+- [x] Implement the pure helpers and UMD export without DOM side effects in Node.
+- [x] Run the focused test and confirm all material contracts pass.
 
 ### Task 2: Browser engine and surface wiring
 
@@ -29,10 +29,10 @@
 - Modify: `js/core/ui.js`
 - Modify: `js/core/window.js`
 
-- [ ] Add shared SVG filter creation, backdrop-filter feature detection, local pointer coordinate scheduling and press-state cleanup.
-- [ ] Mark the Dock, launcher, Spotlight, control center, context menu, widgets and generated windows with explicit liquid profiles.
-- [ ] Initialize the engine after shell construction and enhance dynamically created windows.
-- [ ] Add a source-contract test that verifies the script order and required surface profiles before changing production markup.
+- [x] Add shared SVG filter creation, backdrop-filter feature detection, local pointer coordinate scheduling and press-state cleanup.
+- [x] Mark the Dock, launcher, Spotlight, control center, context menu, widgets and generated windows with explicit liquid profiles.
+- [x] Initialize the engine after shell construction and enhance dynamically created windows.
+- [x] Add a source-contract test that verifies the script order and required surface profiles before changing production markup.
 
 ### Task 3: Material and scene styling
 
@@ -41,17 +41,17 @@
 - Modify: `css/layout.css`
 - Modify: `css/apps.css`
 
-- [ ] Lower shell fill opacity and separate stable application content tokens.
-- [ ] Add filter-backed backdrop layers, dynamic specular rim, caustic glow, opposite-edge shade and press deformation.
-- [ ] Add wallpaper grid/arcs/color seams and ensure they are visible through priority shells.
-- [ ] Add dark-mode, mobile, unsupported-browser and reduced-motion overrides.
+- [x] Lower shell fill opacity and separate stable application content tokens.
+- [x] Add filter-backed backdrop layers, dynamic specular rim, caustic glow, opposite-edge shade and press deformation.
+- [x] Add wallpaper grid/arcs/color seams and ensure they are visible through priority shells.
+- [x] Add dark-mode, mobile, unsupported-browser and reduced-motion overrides.
 
 ### Task 4: Functional and visual verification
 
 **Files:**
 - Modify as required from test evidence only.
 
-- [ ] Run all Node tests and JavaScript syntax checks.
+- [x] Run all Node tests and JavaScript syntax checks.
 - [ ] Verify unlock, launcher, Spotlight, control center, context menu and representative applications at 1440×900.
 - [ ] Verify full-screen windows and shell controls at 390×844.
 - [ ] Inspect console and capture desktop screenshots with liquid surfaces open.
