@@ -17,9 +17,9 @@ test('interval-driven applications register cleanup and windows run it on close'
   assert.match(windowSource, /runWindowCleanup\(win\)/);
 });
 
-test('terminal version strings stay aligned with Bos 2.0', () => {
-  assert.doesNotMatch(toolsSource, /(?:Bos Terminal v1\.0|Bos v1\.0|OS: Bos 1\.0)/);
-  assert.match(toolsSource, /Bos Terminal v2\.0/);
+test('terminal version strings stay aligned with Bos 2.1', () => {
+  assert.doesNotMatch(toolsSource, /(?:Bos Terminal v1\.0|Bos v1\.0|OS: Bos 1\.0|Bos Terminal v2\.0|Bos v2\.0|OS: Bos 2\.0)/);
+  assert.match(toolsSource, /Bos Terminal v2\.1/);
 });
 
 test('file opening protects unsaved notepad content', () => {

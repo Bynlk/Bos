@@ -44,6 +44,19 @@ test('SVG backdrop refraction is enabled only for compatible Chromium engines', 
   assert.equal(liquid.supportsRefraction({ CSS: css, navigator: { userAgent: 'Mozilla/5.0 Firefox/127.0' } }), false);
 });
 
+test('reduced-motion and coarse pointers skip displacement-map setup', () => {
+  function runtime(activeQuery) {
+    return {
+      CSS: { supports: () => true },
+      navigator: { userAgent: 'Mozilla/5.0 Chrome/126 Safari/537.36' },
+      matchMedia: (query) => ({ matches: query === activeQuery })
+    };
+  }
+  assert.equal(liquid.shouldEnableRefraction(runtime('')), true);
+  assert.equal(liquid.shouldEnableRefraction(runtime('(prefers-reduced-motion: reduce)')), false);
+  assert.equal(liquid.shouldEnableRefraction(runtime('(pointer: coarse)')), false);
+});
+
 test('priority shell surfaces opt into explicit liquid profiles', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
   assert.match(html, /id="menu-bar"[^>]*data-liquid="chrome"/);

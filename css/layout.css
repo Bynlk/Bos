@@ -260,7 +260,6 @@
 /* Window system */
 #windows-container { position: fixed; z-index: 20; inset: var(--menu-height) 0 0; pointer-events: none; }
 .window { position: absolute; min-width: 320px; min-height: 240px; display: flex; flex-direction: column; overflow: hidden; pointer-events: auto; border-radius: 24px; background: var(--bg-window); border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-inner), var(--shadow-window); -webkit-backdrop-filter: blur(30px) saturate(145%); backdrop-filter: blur(30px) saturate(145%); opacity: .93; transition: opacity var(--transition-base), transform var(--transition-base), box-shadow var(--transition-base), border-radius var(--transition-base); }
-.window::before { content: ''; position: absolute; z-index: 2; inset: 1px 12px auto; height: 2px; border-radius: 50%; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255,255,255,.84), transparent); opacity: .64; }
 .window.active { opacity: 1; box-shadow: inset 0 1px 0 var(--glass-inner), var(--shadow-window-active); }
 .window.opening { opacity: 0; transform: translate3d(0,20px,0) scale(.96); }
 .window.closing { opacity: 0; transform: translate3d(0,12px,0) scale(.94); }
@@ -405,6 +404,8 @@
   background:
     radial-gradient(140px 90px at var(--glass-x) var(--glass-y), rgba(255,255,255,.19), transparent 70%),
     radial-gradient(120px 80px at calc(100% - var(--glass-x)) calc(100% - var(--glass-y)), rgba(66,118,190,.13), transparent 76%);
+  -webkit-backdrop-filter: blur(9px) saturate(138%);
+  backdrop-filter: blur(9px) saturate(138%);
   filter: blur(7px);
 }
 
@@ -433,6 +434,18 @@
     inset 0 2px 9px rgba(7,29,58,.2),
     inset 0 -1px 0 rgba(255,255,255,.38),
     0 12px 34px rgba(1,8,22,.18);
+}
+
+#taskbar[data-liquid],
+#start-menu[data-liquid],
+.spotlight-panel[data-liquid],
+#notification-center[data-liquid],
+#context-menu[data-liquid],
+.desktop-widget[data-liquid],
+.lock-user[data-liquid] {
+  transition-property: opacity, transform, scale, box-shadow, background-color, border-radius;
+  transition-duration: var(--transition-base), var(--transition-spring), var(--transition-fast), var(--transition-fast), var(--transition-fast), var(--transition-base);
+  transition-timing-function: cubic-bezier(.2,.8,.2,1), cubic-bezier(.34,1.56,.64,1), cubic-bezier(.2,.8,.2,1), cubic-bezier(.2,.8,.2,1), cubic-bezier(.2,.8,.2,1), cubic-bezier(.2,.8,.2,1);
 }
 
 #menu-bar[data-liquid] {

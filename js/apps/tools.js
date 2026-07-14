@@ -211,7 +211,7 @@ function renderTerminal(container) {
   var history = [], historyIndex = -1;
   container.innerHTML = '<div class="terminal-app">' +
     '<div class="terminal-output" id="terminal-output">' +
-      '<div class="terminal-line"><span class="output">Bos Terminal v2.0</span></div>' +
+      '<div class="terminal-line"><span class="output">Bos Terminal v2.1</span></div>' +
       '<div class="terminal-line"><span class="output">输入 help 查看可用命令</span></div>' +
       '<div class="terminal-line"><span class="output"> </span></div>' +
     '</div>' +
@@ -240,12 +240,12 @@ function renderTerminal(container) {
       case 'help': addLine('命令: help, clear, date, about, echo, whoami, ls, pwd, uname, neofetch, calc, theme, open, mkdir, touch'); break;
       case 'clear': output.innerHTML = ''; break;
       case 'date': addLine(new Date().toLocaleString('zh-CN')); break;
-      case 'about': addLine('Bos v2.0 - 由 Bynlk 开发'); break;
+      case 'about': addLine('Bos v2.1 - 由 Bynlk 开发'); break;
       case 'echo': addLine(args); break;
       case 'whoami': addLine(Bos.settings.accountName); break;
       case 'ls': addLine(Object.keys(Bos.fileSystem.root).join('  ') || '(空)'); break;
       case 'pwd': addLine('/home/' + Bos.settings.accountName); break;
-      case 'uname': addLine('Bos 2.0.0 Liquid Desktop'); break;
+      case 'uname': addLine('Bos 2.1.0 Refractive Liquid Desktop'); break;
       case 'calc': openApp('calculator'); addLine('已打开计算器'); break;
       case 'open':
         var appCommand = args ? BosDesktopUtils.resolveCommand(args, Bos.apps) : { type: 'none', appId: null };
@@ -270,7 +270,7 @@ function renderTerminal(container) {
       case 'neofetch':
         addLine(''); addLine('        ▄▄▄▄▄▄▄▄▄▄▄       ' + Bos.settings.accountName + '@bos');
         addLine('       ▐░░░░░░░░░░░▌      ─────────────');
-        addLine('      ▐░░░▄▀▀▀▀▄░░░▌      OS: Bos 2.0');
+        addLine('      ▐░░░▄▀▀▀▀▄░░░▌      OS: Bos 2.1');
         addLine('      ▐░░▐░░░░░░▌░░▌      Host: Browser');
         addLine('      ▐░░▌ ▀▀▀▀ ▐░░▌      Kernel: JavaScript');
         addLine('      ▐░░▌      ▐░░▌      Shell: bos-terminal');

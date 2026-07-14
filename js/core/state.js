@@ -81,7 +81,7 @@ const Bos = {
         '截图': { type: 'folder', children: {} }
       }},
       '音乐': { type: 'folder', children: {} },
-      'README.md': { type: 'file', content: '# Bos Liquid Desktop\n\n欢迎使用 Bos 液态玻璃桌面工作区。\n\n## 特性\n- 21 个可用应用\n- Liquid Glass 多层材质\n- Spotlight 与键盘导航\n- 安全的本地持久化\n- 桌面和移动端响应式布局\n\n## 快捷键\n- Ctrl+Shift+C: 计算器\n- Ctrl+Shift+T: 终端\n- Ctrl+Shift+N: 记事本\n- Ctrl+Shift+S: 截图\n- Ctrl+W: 关闭窗口\n- Esc: 关闭菜单\n\n开发者: Bynlk\n版本: 2.0.0' }
+      'README.md': { type: 'file', content: '# Bos Liquid Desktop\n\n欢迎使用 Bos 液态玻璃桌面工作区。\n\n## 特性\n- 21 个可用应用\n- Refractive Liquid Glass 材质\n- Spotlight 与键盘导航\n- 安全的本地持久化\n- 桌面和移动端响应式布局\n\n## 快捷键\n- Ctrl+Shift+C: 计算器\n- Ctrl+Shift+T: 终端\n- Ctrl+Shift+N: 记事本\n- Ctrl+Shift+S: 截图\n- Ctrl+W: 关闭窗口\n- Esc: 关闭菜单\n\n开发者: Bynlk\n版本: 2.1.0' }
     }
   }
 };
@@ -170,7 +170,7 @@ const i18n = {
     maximizeWindow: '最大化',
     // 关于
     aboutTitle: '关于',
-    version: '版本 2.0.0',
+    version: '版本 2.1.0',
     aboutDesc1: 'Bos 是由 Bynlk 开发的桌面操作系统模拟',
     aboutDesc2: '极简设计 · 流畅交互 · 纯前端实现',
     developer: '开发者：Bynlk',
@@ -268,7 +268,7 @@ const i18n = {
     maximizeWindow: 'Maximize',
     // About
     aboutTitle: 'About',
-    version: 'Version 2.0.0',
+    version: 'Version 2.1.0',
     aboutDesc1: 'Bos is a desktop OS simulation developed by Bynlk',
     aboutDesc2: 'Minimalist Design · Smooth Interaction · Pure Frontend',
     developer: 'Developer: Bynlk',

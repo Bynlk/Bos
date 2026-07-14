@@ -94,7 +94,7 @@
     var filter = createSvgNode(doc, 'filter', {
       id: 'bos-liquid-' + name,
       x: '-8%', y: '-8%', width: '116%', height: '116%',
-      colorInterpolationFilters: 'sRGB'
+      'color-interpolation-filters': 'sRGB'
     });
     var image = createSvgNode(doc, 'feImage', {
       x: '0', y: '0', width: '100%', height: '100%',
@@ -140,6 +140,13 @@
     if (!/(?:Chrome|Chromium|CriOS|Edg|OPR)\//i.test(ua) || /Firefox\//i.test(ua)) return false;
     return win.CSS.supports('backdrop-filter', 'url("#bos-liquid-panel")') ||
       win.CSS.supports('-webkit-backdrop-filter', 'url("#bos-liquid-panel")');
+  }
+
+  function shouldEnableRefraction(win) {
+    if (!supportsRefraction(win)) return false;
+    if (!win.matchMedia) return true;
+    return !win.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      !win.matchMedia('(pointer: coarse)').matches;
   }
 
   var enhanced = typeof WeakSet === 'function' ? new WeakSet() : null;
@@ -193,9 +200,10 @@
     var target = win || (typeof window !== 'undefined' ? window : null);
     if (!target || !target.document) return false;
     if (!initialized) {
-      installFilters(target.document);
-      target.document.documentElement.classList.toggle('liquid-refraction-supported', supportsRefraction(target));
-      target.document.documentElement.classList.toggle('liquid-refraction-fallback', !supportsRefraction(target));
+      var refractionEnabled = shouldEnableRefraction(target);
+      if (refractionEnabled) installFilters(target.document);
+      target.document.documentElement.classList.toggle('liquid-refraction-supported', refractionEnabled);
+      target.document.documentElement.classList.toggle('liquid-refraction-fallback', !refractionEnabled);
       target.document.addEventListener('pointerup', function() {
         target.document.querySelectorAll('.is-glass-pressed').forEach(function(surface) {
           surface.classList.remove('is-glass-pressed');
@@ -218,6 +226,7 @@
     roundedRectSDF: roundedRectSDF,
     createDisplacementMap: createDisplacementMap,
     supportsRefraction: supportsRefraction,
+    shouldEnableRefraction: shouldEnableRefraction,
     enhance: enhance,
     init: init
   };
